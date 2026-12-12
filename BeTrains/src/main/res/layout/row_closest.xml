@@ -1,33 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-
+<!-- Closest station — segmented list item (background set by StationLocationAdapter). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="8dp"
-    android:orientation="vertical">
+    android:background="@drawable/bg_seg_middle"
+    android:gravity="center_vertical"
+    android:minHeight="68dp"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
-    <TextView
-        android:id="@+id/tv_name"
-        android:layout_width="wrap_content"
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_icon_tile"
+        android:backgroundTint="?attr/colorSecondaryContainer"
+        android:importantForAccessibility="no"
+        android:padding="9dp"
+        app:srcCompat="@drawable/ic_place"
+        app:tint="?attr/colorOnSecondaryContainer" />
+
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Station"
-        android:textColor="@color/darkblue"
-        android:textStyle="bold" />
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textAppearance="?attr/textAppearanceTitleMediumEmphasized"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Bruxelles-Central" />
+
+        <TextView
+            android:id="@+id/tv_gps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="≈ 11 min walk" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tv_dis"
         android:layout_width="wrap_content"
-        android:layout_height="fill_parent"
-        android:layout_marginBottom="2dip"
-        android:text="XXXXm"
-        android:textColor="@color/darkblue" />
-
-    <TextView
-        android:id="@+id/tv_gps"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="xxxxxxxx"
-        android:textColor="@color/darkblue"
-        android:textSize="11sp" />
-
+        android:layout_height="28dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_platform_chip"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:singleLine="true"
+        android:textAppearance="?attr/textAppearanceLabelLargeEmphasized"
+        android:textColor="?attr/colorOnSecondaryContainer"
+        tools:text="850 m" />
 </LinearLayout>

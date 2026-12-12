@@ -21,6 +21,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -35,6 +36,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.color.MaterialColors;
 import com.google.gson.Gson;
 
 import java.net.URLEncoder;
@@ -70,6 +72,7 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
     public static String datePattern = "EEE dd MMM HH:mm";
     public static String abDatePattern = "EEE dd MMM";
     public static String abTimePattern = "HH:mm";
+    public static String timeButtonPattern = "EEE d · HH:mm";
 
     private static final String PREF_START = "pStart";
     private static final String PREF_STOP = "pStop";
@@ -106,6 +109,7 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
     @Override
     public void onResume() {
         super.onResume();
+        tintActivityAppBar(true);
         setAllBtnListener();
         if (connAdapter != null) {
             connAdapter.notifyDataSetChanged();
@@ -197,7 +201,6 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(getActivity());
         binding.recyclerview.setLayoutManager(layoutManager);
-        binding.recyclerview.addItemDecoration(new DividerItemDecoration(getActivity(), LinearLayoutManager.VERTICAL));
 
         String pStart = settings.getString(PREF_START, DEFAULT_START);
         String pStop = settings.getString(PREF_STOP, DEFAULT_STOP);
@@ -273,26 +276,33 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
     }
 
     private void setAllBtnListener() {
-        binding.mybuttonInvert.setOnClickListener(v -> fillStations(binding.tvStop.getText().toString(),
-                binding.tvStart.getText().toString()));
+        binding.mybuttonInvert.setOnClickListener(v -> {
+            // Expressive feedback: the swap icon spins while the names cross-fade.
+            v.animate().rotationBy(180f).setDuration(350)
+                    .setInterpolator(new OvershootInterpolator(1.4f)).start();
+            binding.tvStart.setAlpha(0f);
+            binding.tvStop.setAlpha(0f);
+            fillStations(binding.tvStop.getText().toString(),
+                    binding.tvStart.getText().toString());
+            binding.tvStart.animate().alpha(1f).setDuration(220).start();
+            binding.tvStop.animate().alpha(1f).setDuration(220).start();
+        });
 
-        binding.tvStart.setOnClickListener(v -> {
+        binding.rowStart.setOnClickListener(v -> {
             Intent i = new Intent(getActivity(),
                     StationPickerActivity.class);
             departureActivityResultLauncher.launch(i);
 
         });
 
-        binding.tvStop.setOnClickListener(v -> {
+        binding.rowStop.setOnClickListener(v -> {
             Intent i = new Intent(getActivity(),
                     StationPickerActivity.class);
 
             arrivalActivityLauncher.launch(i);
         });
 
-        FloatingActionButton fab = getActivity().findViewById(
-                R.id.fab);
-        fab.setOnClickListener(v -> doSearch());
+        binding.fab.setOnClickListener(v -> doSearch());
 
         binding.appbarPrev.setOnClickListener(v -> {
             mDate.add(Calendar.HOUR, -1);
@@ -321,28 +331,30 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
     }
 
     private ArrayList<Alert> checkSingleAlert(Connections allConnections) {
-        if (allConnections.connection.isEmpty() || allConnections.connection.get(0).getAlerts() == null)
+        binding.singlealertcard.setVisibility(View.GONE);
+        if (allConnections.connection.isEmpty() || allConnections.connection.get(0).getAlerts() == null
+                || allConnections.connection.get(0).getAlerts().getAlertlist() == null)
             return null;
 
-        ArrayList<Alert> toReturn = allConnections.connection.get(0).getAlerts().getAlertlist();
-        ArrayList<Alert> toRemove = new ArrayList<>();
-
-        String html = "";
-
+        // Keep only the alerts present on *every* connection (shown once, in the app bar).
+        ArrayList<Alert> toReturn = new ArrayList<>(allConnections.connection.get(0).getAlerts().getAlertlist());
         for (Connection c : allConnections.connection) {
-            if (c.getAlerts().getAlertlist() != null)
-                for (Alert aSingleAlert : toReturn) {
-                    boolean toDel = true;
-                    for (Alert anAlert : c.getAlerts().getAlertlist()) {
-                        if (aSingleAlert.getHeader().contentEquals(anAlert.getHeader()))
-                            toDel = false;
+            ArrayList<Alert> list = c.getAlerts() != null ? c.getAlerts().getAlertlist() : null;
+            ArrayList<Alert> toRemove = new ArrayList<>();
+            for (Alert candidate : toReturn) {
+                boolean found = false;
+                if (list != null)
+                    for (Alert anAlert : list) {
+                        if (candidate.getHeader().contentEquals(anAlert.getHeader()))
+                            found = true;
                     }
-                    if (toDel)
-                        toRemove.add(aSingleAlert);
-                }
+                if (!found)
+                    toRemove.add(candidate);
+            }
+            toReturn.removeAll(toRemove);
         }
 
-        toReturn.remove(toRemove);
+        String html = "";
 
         if (toReturn.size() == 0)
             return null;
@@ -370,6 +382,7 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
             @Override
             public void onClick(View view) {
                 AlertDialog d = new MaterialAlertDialogBuilder(getContext())
+                        .setIcon(R.drawable.ic_warning)
                         .setMessage(Html.fromHtml(finalHtml))
                         .setPositiveButton(R.string.ok, null).create();
                 d.show();
@@ -426,6 +439,7 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
 
     public void onPause() {
         super.onPause();
+        tintActivityAppBar(false);
         String start = binding.tvStart.getText().toString();
         String stop = binding.tvStop.getText().toString();
         if (!start.contentEquals("") && !start.contentEquals("")) {
@@ -495,14 +509,42 @@ public class PlannerFragment extends Fragment implements ConnectionAdapter.Compo
         DateTimePicker.show(requireContext(), this);
     }
 
-    private void updateActionBar() {
+    /**
+     * The search time lives in the floating toolbar, right next to the controls
+     * that change it; the app bar simply names the screen.
+     */
+    public void updateActionBar() {
         try {
-            String date = Utils.formatDate(mDate.getTime(), abDatePattern) + " - "
-                    + Utils.formatDate(mDate.getTime(), abTimePattern);
+            String date = Utils.formatDate(mDate.getTime(), timeButtonPattern);
             String capitalized = date.substring(0, 1).toUpperCase() + date.substring(1);
-            ((AppCompatActivity) getActivity()).getSupportActionBar().setTitle(capitalized);
+            if (binding != null)
+                binding.appbarTime.setText(capitalized);
+            ((AppCompatActivity) getActivity()).getSupportActionBar()
+                    .setTitle(R.string.nav_drawer_planner);
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * In portrait the planner header ({@code appbar_ext}) continues the activity
+     * toolbar: give the toolbar and the status-bar strip the same container
+     * colour while the planner is shown, and restore them afterwards.
+     */
+    private void tintActivityAppBar(boolean planner) {
+        if (binding == null || getActivity() == null
+                || binding.getRoot().findViewById(R.id.appbar_ext) == null)
+            return;
+        View toolbar = getActivity().findViewById(R.id.toolbar);
+        if (toolbar == null)
+            return;
+        int color = MaterialColors.getColor(toolbar,
+                planner ? R.attr.colorSurfaceContainer : R.attr.colorSurface);
+        toolbar.setBackgroundColor(color);
+        if (!getResources().getBoolean(R.bool.tablet_layout)) {
+            ViewGroup content = getActivity().findViewById(android.R.id.content);
+            if (content != null && content.getChildCount() > 0)
+                content.getChildAt(0).setBackgroundColor(color);
         }
     }
 

@@ -16,7 +16,7 @@ public class ExtraFragment extends Fragment {
 	@Override
 	public View onCreateView(LayoutInflater inflater, ViewGroup container,
 			Bundle savedInstanceState) {
-		return inflater.inflate(R.layout.fragment_extra, null);
+		return inflater.inflate(R.layout.fragment_extra, container, false);
 	}
 	
 	@Override
@@ -25,6 +25,8 @@ public class ExtraFragment extends Fragment {
 		try {
 			((AppCompatActivity)getActivity()).getSupportActionBar().setTitle(R.string.nav_drawer_extras);
 			((AppCompatActivity)getActivity()).getSupportActionBar().setSubtitle(null);
+			((android.widget.TextView) getView().findViewById(R.id.version))
+					.setText("for Android · v" + BuildConfig.VERSION_NAME);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

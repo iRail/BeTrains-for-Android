@@ -1,28 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Train details host: app bar, pager (train / chat / alerts), M3 Expressive navigation bar. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:fitsSystemWindows="true"
-    android:background="@color/primarycolor"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/my_awesome_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primarycolor"
+        android:background="?attr/colorSurface"
         android:minHeight="?attr/actionBarSize"
         app:theme="@style/MyToolBar" />
-
-
-    <!--fragment
-        android:id="@+id/fragment"
-        class="tof.cv.mpp.InfoTrainFragment"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" /-->
-
 
     <androidx.viewpager.widget.ViewPager
         android:id="@+id/pager"
@@ -30,17 +22,11 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!--com.aurelhubert.ahbottomnavigation.AHBottomNavigation
-        android:id="@+id/bottom_navigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" /-->
-
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav"
+        style="@style/Widget.Material3Expressive.BottomNavigationView"
         android:layout_width="match_parent"
-        android:background="@color/primarycolor"
         android:layout_height="wrap_content"
-        app:menu="@menu/bottom_navigation_menu"/>
-
+        app:menu="@menu/bottom_navigation_menu" />
 
 </LinearLayout>

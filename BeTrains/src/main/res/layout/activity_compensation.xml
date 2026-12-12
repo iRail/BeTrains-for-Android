@@ -1,24 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true"
-    android:background="@color/mybg"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent">
-    <!-- We use a Toolbar so that our drawer can be displayed
- in front of the action bar -->
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/my_awesome_toolbar"
-        android:layout_height="wrap_content"
-        android:background="@color/primarycolor"
-        app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        android:layout_width="match_parent"
-        android:minHeight="?attr/actionBarSize" />
+    android:orientation="vertical">
 
-    <fragment xmlns:android="http://schemas.android.com/apk/res/android"
-        android:id="@+id/fragment"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/my_awesome_toolbar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        class="tof.cv.mpp.CompensationFragment" />
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:minHeight="?attr/actionBarSize"
+        app:theme="@style/MyToolBar" />
+
+    <fragment
+        android:id="@+id/fragment"
+        class="tof.cv.mpp.CompensationFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 </LinearLayout>

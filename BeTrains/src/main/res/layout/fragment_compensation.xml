@@ -1,55 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Compensation — summary card, segmented list of delayed trips, guide when empty. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_gravity="center"
-    android:layout_marginLeft="4dp"
-    android:layout_marginTop="4dp"
-    android:layout_marginRight="4dp"
-    android:layout_marginBottom="8dp"
-    android:backgroundTint="@color/card_bg"
-    android:elevation="12dp"
-    android:transitionName="bg">
-    <LinearLayout
-        android:layout_width="fill_parent"
-        android:layout_height="fill_parent"
-        android:background="@color/list_bg"
-        android:fitsSystemWindows="true"
-        android:orientation="vertical">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/title"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:paddingTop="10dip"
-            android:paddingBottom="10dip"
-            android:text="Titre"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:textColor="@color/darkblue"
-            android:textSize="@dimen/text_size_medium"
-            android:textStyle="bold" />
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_summary_card"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="14dp"
+        android:textAppearance="?attr/textAppearanceTitleMediumEmphasized"
+        android:textColor="?attr/colorOnPrimaryContainer"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_schedule"
+        app:drawableTint="?attr/colorOnPrimaryContainer"
+        tools:text="12 days of delays recorded"
+        tools:visibility="visible" />
 
-        <include layout="@layout/colorstrip" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <ListView
             android:id="@android:id/list"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:cacheColorHint="#00000000" />
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:cacheColorHint="@android:color/transparent"
+            android:clipToPadding="false"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="2dp"
+            android:listSelector="@android:color/transparent"
+            android:paddingStart="12dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="16dp"
+            android:scrollbarStyle="outsideOverlay" />
 
+        <!-- How-to guide (HTML) when nothing has been recorded yet -->
         <WebView
             android:id="@android:id/empty"
-            android:layout_width="fill_parent"
-            android:layout_height="0dip"
-            android:layout_gravity="center"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:padding="5dip"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textColor="@color/darkblue" />
-
-    </LinearLayout>
-    >
-</androidx.cardview.widget.CardView>
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp" />
+    </FrameLayout>
+</LinearLayout>

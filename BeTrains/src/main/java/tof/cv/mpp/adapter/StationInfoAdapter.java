@@ -1,6 +1,7 @@
 package tof.cv.mpp.adapter;
 
 import android.content.Context;
+import android.graphics.Paint;
 import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,15 +10,19 @@ import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 
 import tof.cv.mpp.R;
 import tof.cv.mpp.Utils.Utils;
-import tof.cv.mpp.bo.Alert;
 import tof.cv.mpp.bo.Occupancy;
 import tof.cv.mpp.bo.Station;
 
+/**
+ * Liveboard rows — M3 Expressive segmented list (24dp group ends, 6dp inner
+ * corners, 2dp gaps provided by the ListView divider).
+ */
 public class StationInfoAdapter extends ArrayAdapter<Station.StationDeparture> {
 
     public StationInfoAdapter(Context context, int textViewResourceId,
@@ -29,52 +34,76 @@ public class StationInfoAdapter extends ArrayAdapter<Station.StationDeparture> {
     public View getView(int position, View convertView, ViewGroup parent) {
         View v = convertView;
         if (v == null) {
-            LayoutInflater vi = (LayoutInflater) super.getContext()
-                    .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            v = vi.inflate(R.layout.row_info_station, null);
+            v = LayoutInflater.from(getContext()).inflate(R.layout.row_info_station, parent, false);
         }
+
+        int count = getCount();
+        if (count == 1)
+            v.setBackgroundResource(R.drawable.bg_seg_single);
+        else if (position == 0)
+            v.setBackgroundResource(R.drawable.bg_seg_top);
+        else if (position == count - 1)
+            v.setBackgroundResource(R.drawable.bg_seg_bottom);
+        else
+            v.setBackgroundResource(R.drawable.bg_seg_middle);
+
         Station.StationDeparture trainstop = getItem(position);
         if (trainstop != null) {
-            TextView platform = (TextView) v.findViewById(R.id.tv_platform);
-            TextView time = (TextView) v.findViewById(R.id.tv_time);
-            TextView delay = (TextView) v.findViewById(R.id.tv_delay);
-            TextView station = (TextView) v.findViewById(R.id.tv_station);
-            TextView train = (TextView) v.findViewById(R.id.tv_train);
-            ImageView alert = (ImageView) v.findViewById(R.id.alert);
-            ImageView occupancy = (ImageView) v.findViewById(R.id.occupancy);
+            View platformTile = v.findViewById(R.id.platform_tile);
+            TextView platformLabel = v.findViewById(R.id.platform_label);
+            TextView platform = v.findViewById(R.id.tv_platform);
+            TextView time = v.findViewById(R.id.tv_time);
+            TextView delay = v.findViewById(R.id.tv_delay);
+            TextView station = v.findViewById(R.id.tv_station);
+            TextView train = v.findViewById(R.id.tv_train);
+            ImageView alert = v.findViewById(R.id.alert);
+            ImageView occupancy = v.findViewById(R.id.occupancy);
 
-            if (trainstop.getAlerts() != null && trainstop.getAlerts().getNumber() > 0) {
-                alert.setVisibility(View.VISIBLE);
-            } else {
-                alert.setVisibility(View.GONE);
-            }
+            alert.setVisibility(trainstop.getAlerts() != null && trainstop.getAlerts().getNumber() > 0
+                    ? View.VISIBLE : View.GONE);
 
             station.setText(Html.fromHtml(trainstop.getStation().replace(" [NMBS/SNCB]", "")));
 
-            if (trainstop.isCancelled())
-                time.setText(Html.fromHtml("<font color=\"red\">XXXX</font>"));
-            else
-                time.setText(Utils.formatDate(trainstop.getTime(), false, false));
-
-            if (trainstop.getDelay().contentEquals("0"))
-                delay.setText("");
-            else try {
-                delay.setText("+" + (Integer.valueOf(trainstop.getDelay()) / 60) + "'");
-            } catch (Exception e) {
-                delay.setText(trainstop.getDelay());
+            time.setText(Utils.formatDate(trainstop.getTime(), false, false));
+            if (trainstop.isCancelled()) {
+                time.setPaintFlags(time.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                time.setTextColor(MaterialColors.getColor(time, R.attr.colorError));
+                station.setTextColor(MaterialColors.getColor(station, R.attr.colorOnSurfaceVariant));
+            } else {
+                time.setPaintFlags(time.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+                time.setTextColor(MaterialColors.getColor(time, R.attr.colorOnSurface));
+                station.setTextColor(MaterialColors.getColor(station, R.attr.colorOnSurface));
             }
 
-            if (trainstop.getPlatforminfo() != null) {
-                platform.setText(trainstop.getPlatforminfo().name);
+            String delayText = "";
+            try {
+                int d = Integer.parseInt(trainstop.getDelay()) / 60;
+                if (d != 0)
+                    delayText = "+" + d + "′";
+            } catch (Exception e) {
+                delayText = trainstop.getDelay();
+            }
+            delay.setText(delayText);
+            delay.setVisibility(delayText.isEmpty() ? View.GONE : View.VISIBLE);
 
-                if (trainstop.getPlatforminfo() != null && trainstop.getPlatforminfo().normal == 0)
-                    platform
-                            .setText("! " + platform.getText() + " !");
-            } else
-                platform.setText("");
+            String platformName = trainstop.getPlatforminfo() != null ? trainstop.getPlatforminfo().name : null;
+            if (platformName == null || platformName.isEmpty() || platformName.contentEquals("?")) {
+                platformTile.setVisibility(View.INVISIBLE);
+            } else {
+                platformTile.setVisibility(View.VISIBLE);
+                platform.setText(platformName);
+                boolean changed = trainstop.getPlatforminfo().normal == 0;
+                platformTile.setBackgroundResource(changed ? R.drawable.bg_platform_tile_warn : R.drawable.bg_platform_tile);
+                int onColor = MaterialColors.getColor(platform,
+                        changed ? R.attr.colorOnErrorContainer : R.attr.colorOnSecondaryContainer);
+                platform.setTextColor(onColor);
+                platformLabel.setTextColor(onColor);
+            }
 
-            train.setText(Utils.getTrainId(trainstop.getVehicle()));
-            if (trainstop.getOccupancy() != null)
+            train.setText(Utils.getTrainId(trainstop.getVehicle()).replaceFirst("^([A-Za-z]+)(\\d)", "$1 $2"));
+
+            occupancy.setVisibility(View.GONE);
+            if (trainstop.getOccupancy() != null && trainstop.getOccupancy().getName() != null)
                 switch (trainstop.getOccupancy().getName()) {
                     case Occupancy.HIGH:
                         occupancy.setImageResource(R.drawable.ic_occupancy_high);
@@ -89,9 +118,8 @@ public class StationInfoAdapter extends ArrayAdapter<Station.StationDeparture> {
                         occupancy.setVisibility(View.VISIBLE);
                         break;
                     default:
-                        occupancy.setVisibility(View.GONE);
+                        break;
                 }
-
         }
         return v;
     }

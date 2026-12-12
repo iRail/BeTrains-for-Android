@@ -1,9 +1,8 @@
 package tof.cv.mpp;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import androidx.fragment.app.ListFragment;
@@ -21,6 +20,9 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,7 +38,7 @@ public class CompensationFragment extends ListFragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_compensation, null);
+        return inflater.inflate(R.layout.fragment_compensation, container, false);
     }
 
     /**
@@ -55,7 +57,7 @@ public class CompensationFragment extends ListFragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         menu.add(Menu.NONE, 0, Menu.NONE, "Web")
-                .setIcon(R.drawable.ic_menu_goto)
+                .setIcon(R.drawable.ic_open_in_new)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
     }
 
@@ -110,7 +112,12 @@ public class CompensationFragment extends ListFragment {
 
         if (f.length == 0) {
             WebView mywebview = (WebView) getView().findViewById(android.R.id.empty);
-            String data = this.getActivity().getString(R.string.compensation_html);
+            mywebview.setBackgroundColor(Color.TRANSPARENT);
+            String css = "<style>body{font-family:sans-serif;line-height:1.5;padding:8px 8px 24px;color:"
+                    + hex(R.attr.colorOnSurface) + "}a{color:" + hex(R.attr.colorPrimary) + "}"
+                    + "h1,h2,h3{color:" + hex(R.attr.colorOnSurface) + "}"
+                    + "img{max-width:100%;height:auto;border-radius:16px}</style>";
+            String data = css + this.getActivity().getString(R.string.compensation_html);
             mywebview.loadDataWithBaseURL("file:///android_asset/", data, "text/html", "UTF-8", null);
             mTitleText.setVisibility(View.GONE);
         } else {
@@ -128,103 +135,78 @@ public class CompensationFragment extends ListFragment {
         }
     }
 
+    /** "#RRGGBB" of a theme colour, for the guide's CSS. */
+    private String hex(int attr) {
+        return String.format("#%06X", 0xFFFFFF & MaterialColors.getColor(requireView(), attr));
+    }
+
     @Override
     public void onListItemClick(ListView l, View v, final int position, long id) {
         super.onListItemClick(l, v, position, id);
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        String[] items = {getString(R.string.compensation_show_info), getString(R.string.compensation_edit_delay), getString(R.string.compensation_edit_text), getString(R.string.remove)};
-        builder.setItems(items, new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface dialog, int which) {
-                try {
-
-                    switch (which) {
-                        case 0:
-                            String[] all=getListAdapter().getItem(position).toString().split(";");
-                            Intent i = new Intent(getActivity(), InfoTrainActivity.class);
-                            String id = getListAdapter().getItem(position).toString().split(";")[3];
-                            i.putExtra("FileName", getListAdapter().getItem(position).toString());
-                            i.putExtra("Name",all[all.length-1] );
-                            startActivity(i);
-                            break;
-                        case 1:
-
-                            AlertDialog.Builder alert = new AlertDialog.Builder(getActivity());
-                            final EditText input = new EditText(getActivity());
-                            input.setInputType(InputType.TYPE_CLASS_NUMBER);
-                            alert.setView(input);
-                            input.setText(getListAdapter().getItem(position).toString().split(";")[1]);
-                            alert.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-
-                                    File directory = getActivity().getDir("COMPENSATION", Context.MODE_PRIVATE);
-                                    File from = new File(directory, getListAdapter().getItem(position).toString());
-                                    String newDate = getListAdapter().getItem(position).toString().split(";")[0];
-                                    String newDelay = input.getText().toString().replaceAll(";", ",");
-                                    String newText = getListAdapter().getItem(position).toString().split(";")[2];
-                                    String newId = getListAdapter().getItem(position).toString().split(";")[3];
-                                    File to = new File(directory, newDate + ";" + newDelay + ";" + newText + ";" + newId);
-                                    from.renameTo(to);
-
-                                    updateList();
-                                }
-                            });
-
-                            alert.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-                                    // Canceled.
-                                }
-                            });
-
-                            alert.show();
-
-                            break;
-                        case 2:
-
-                            AlertDialog.Builder alert2 = new AlertDialog.Builder(getActivity());
-                            final EditText input2 = new EditText(getActivity());
-                            alert2.setView(input2);
-                            input2.setText(getListAdapter().getItem(position).toString().split(";")[2]);
-                            alert2.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-
-                                    File directory = getActivity().getDir("COMPENSATION", Context.MODE_PRIVATE);
-                                    File from = new File(directory, getListAdapter().getItem(position).toString());
-
-                                    String newDate = getListAdapter().getItem(position).toString().split(";")[0];
-                                    String newDelay = getListAdapter().getItem(position).toString().split(";")[1];
-                                    String newText = input2.getText().toString().replaceAll(";", ",");
-                                    String newId = getListAdapter().getItem(position).toString().split(";")[3];
-
-                                    File to = new File(directory, newDate + ";" + newDelay + ";" + newText + ";" + newId);
-                                    from.renameTo(to);
-
-                                    updateList();
-                                }
-                            });
-
-                            alert2.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-                                    // Canceled.
-                                }
-                            });
-
-                            alert2.show();
-
-                            break;
-                        case 3:
-                            File directory = getActivity().getDir("COMPENSATION", Context.MODE_PRIVATE);
-                            new File(directory, getListAdapter().getItem(position).toString())
-                                    .delete();
-                            updateList();
-                            break;
+        final String fileName = getListAdapter().getItem(position).toString();
+        final String[] parts = fileName.split(";", -1);
+        String[] items = {getString(R.string.compensation_show_info), getString(R.string.compensation_edit_delay),
+                getString(R.string.compensation_edit_text), getString(R.string.remove)};
+        new MaterialAlertDialogBuilder(requireActivity())
+                .setItems(items, (dialog, which) -> {
+                    try {
+                        switch (which) {
+                            case 0:
+                                Intent i = new Intent(getActivity(), InfoTrainActivity.class);
+                                i.putExtra("FileName", fileName);
+                                i.putExtra("Name", parts[parts.length - 1]);
+                                startActivity(i);
+                                break;
+                            case 1:
+                                prompt(R.string.compensation_edit_delay, parts[1], InputType.TYPE_CLASS_NUMBER,
+                                        value -> rename(fileName, parts[0], value, parts[2], parts[3]));
+                                break;
+                            case 2:
+                                prompt(R.string.compensation_edit_text, parts[2],
+                                        InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,
+                                        value -> rename(fileName, parts[0], parts[1], value, parts[3]));
+                                break;
+                            case 3:
+                                new File(compensationDir(), fileName).delete();
+                                updateList();
+                                break;
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+                })
+                .show();
+    }
 
-            }
-        });
-        builder.create().show();
+    private interface ValueCallback {
+        void onValue(String value);
+    }
+
+    /** Text prompt in a Material dialog. */
+    private void prompt(int title, String initial, int inputType, ValueCallback callback) {
+        View content = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_text, null);
+        EditText input = content.findViewById(R.id.edit);
+        input.setInputType(inputType);
+        input.setText(initial);
+        new MaterialAlertDialogBuilder(requireActivity())
+                .setTitle(title)
+                .setView(content)
+                .setPositiveButton(R.string.ok, (d, w) -> callback.onValue(input.getText().toString()))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** Records are stored as file names: "date;delay;text;id" (';' is the separator). */
+    private void rename(String fileName, String date, String delay, String text, String id) {
+        File from = new File(compensationDir(), fileName);
+        File to = new File(compensationDir(), date + ";" + delay.replaceAll(";", ",") + ";"
+                + text.replaceAll(";", ",") + ";" + id);
+        from.renameTo(to);
+        updateList();
+    }
+
+    private File compensationDir() {
+        return requireActivity().getDir("COMPENSATION", Context.MODE_PRIVATE);
     }
 
 }

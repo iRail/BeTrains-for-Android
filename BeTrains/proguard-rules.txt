@@ -23,3 +23,7 @@
 -dontwarn org.apache.log4j.**
 -dontwarn org.apache.commons.**
 -dontwarn com.squareup.**
+
+# Keep Gson model classes (used for iRail API JSON deserialization)
+-keep class tof.cv.mpp.bo.** { *; }
+-keepclassmembers class tof.cv.mpp.bo.** { *; }

@@ -216,4 +216,45 @@
     <string name="attachment_summary_off">Only download attachments when manually requested</string>
     <string name="deleteaccount">DELETE ALL MY DATA</string>
     <string name="deleteaccountsum">Remove my account from the app</string>
+
+    <string name="traffic_official_title">Official Traffic Info</string>
+    <string name="traffic_official_message">Please visit the official SNCB/NMBS website for complete traffic information.</string>
+    <string name="traffic_official_button">Visit Website</string>
+
+    <!-- Planner (M3 Expressive redesign) -->
+    <string name="planner_from">From</string>
+    <string name="planner_to">To</string>
+    <string name="planner_swap">Swap stations</string>
+    <string name="planner_earlier">One hour earlier</string>
+    <string name="planner_later">One hour later</string>
+    <string name="planner_direct">Direct</string>
+    <string name="planner_platform">Pl. %s</string>
+    <string name="planner_transfer_time">Transfer · %s</string>
+    <plurals name="planner_changes">
+        <item quantity="one">%d change</item>
+        <item quantity="other">%d changes</item>
+    </plurals>
+    <!-- Station / train info (M3 Expressive redesign) -->
+    <string name="info_station_departures">Departures</string>
+    <string name="info_platform_label">Pl.</string>
+    <string name="info_train_delay">%d′ late</string>
+    <string name="info_train_on_time">On time</string>
+    <!-- Chat (M3 Expressive redesign) -->
+    <string name="chat_posting_as">Posting as %s</string>
+    <string name="send">Send</string>
+    <string name="chat_empty_room">No messages yet — say hi to fellow travellers!</string>
+    <string name="station_picker_search">Search a station</string>
+    <string name="traffic_type_works">Works</string>
+    <string name="traffic_type_disruption">Disruption</string>
+    <string name="traffic_open_link">Open</string>
+    <string name="closest_accuracy">Accuracy ±%s m</string>
+    <string name="closest_walk">≈ %d min walk</string>
+    <string name="notif_title">Follow this train</string>
+    <string name="notif_start">Follow this train</string>
+    <string name="notif_stop">Stop following</string>
+    <string name="closest_departures">Next departures</string>
+    <string name="closest_walk_there">Walk there</string>
+    <string name="closest_map_short">Map</string>
+    <string name="closest_favourite">Favourite</string>
+    <string name="closest_fav_added">Added to favourites</string>
 </resources>

@@ -311,17 +311,42 @@ public class Utils {
         int totaldelay = 0;
         NotificationCompat.InboxStyle style = new NotificationCompat.InboxStyle();
         int count = 0;
-        if (result.getResult() != null && result.getResult().getVehicleStops() != null)
-            for (Vehicle.VehicleStop aStop : result.getResult().getVehicleStops().getVehicleStop()) {
-                if (!aStop.hasLeft()) {
-                    if (aStop.getDelayinMin() > totaldelay)
-                        totaldelay = aStop.getDelayinMin();
-                    style = style.addLine(aStop.getStation() + " - " + Utils.formatDate(aStop.getTime(), false, false)
-                            + " " + (aStop.delay == 0 ? "" : " +" + (aStop.getDelayinMin()) + "'"));
+        try {
+            if (result.getResult() != null && result.getResult().getVehicleStops() != null)
+                for (Vehicle.VehicleStop aStop : result.getResult().getVehicleStops().getVehicleStop()) {
+                    if (!aStop.hasLeft()) {
+                        if (aStop.getDelayinMin() > totaldelay)
+                            totaldelay = aStop.getDelayinMin();
+                        style = style
+                                .addLine(aStop.getStation() + " - " + Utils.formatDate(aStop.getTime(), false, false)
+                                        + " " + (aStop.delay == 0 ? "" : " +" + (aStop.getDelayinMin()) + "'"));
+                    }
+                }
+        } catch (ClassCastException e) {
+            Log.e("Utils", "Unexpected response type in createNotif", e);
+        }
+        String cleanName = trainId.replace("BE.NMBS.", "");
+
+        // Build a summary from first and last stop
+        String firstStation = "";
+        String lastStation = "";
+        try {
+            if (result.getResult() != null && result.getResult().getVehicleStops() != null) {
+                java.util.List<Vehicle.VehicleStop> stops = result.getResult().getVehicleStops().getVehicleStop();
+                if (!stops.isEmpty()) {
+                    firstStation = stops.get(0).getStation().replace(" [NMBS/SNCB]", "");
+                    lastStation = stops.get(stops.size() - 1).getStation().replace(" [NMBS/SNCB]", "");
                 }
             }
-        mBuilder.setStyle(style).setContentTitle(trainId)
-                .setContentText(c.getString(R.string.totalDelay) + " " + totaldelay + "min")
+        } catch (Exception ignored) {}
+
+        String subtitle = firstStation.isEmpty() ? trainId
+                : firstStation + " → " + lastStation
+                + (totaldelay > 0 ? " (+" + totaldelay + "')" : "");
+
+        mBuilder.setStyle(style)
+                .setContentTitle(cleanName)
+                .setContentText(subtitle)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT).setOngoing(true);
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(c);
 

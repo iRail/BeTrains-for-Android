@@ -2,8 +2,6 @@ package tof.cv.mpp;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -35,6 +33,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.ListFragment;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.textview.MaterialTextView;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -45,8 +44,11 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 
+import tof.cv.mpp.Utils.ChatRooms;
+import tof.cv.mpp.Utils.DbAdapterConnection;
 import tof.cv.mpp.Utils.DbAdapterLocation;
 import tof.cv.mpp.Utils.GPS;
+import tof.cv.mpp.Utils.Utils;
 import tof.cv.mpp.adapter.StationLocationAdapter;
 import tof.cv.mpp.bo.StationLocation;
 import tof.cv.mpp.bo.StationLocationApi;
@@ -66,7 +68,7 @@ public class ClosestFragment extends ListFragment {
     private StationLocationAdapter myLocationAdapter;
     private ArrayList<StationLocation> stationList = new ArrayList<>();
 
-    private ProgressDialog progressDialog;
+    private View progress;
     private DbAdapterLocation mDbHelper;
 
     private static final long INT_MINTIME = 3000;
@@ -91,6 +93,7 @@ public class ClosestFragment extends ListFragment {
 
         mDbHelper = new DbAdapterLocation(getActivity());
         tvEmpty = requireView().findViewById(R.id.empty_tv);
+        progress = requireView().findViewById(R.id.progress);
 
         Button btEmpty = requireView().findViewById(R.id.empty_bt);
         btEmpty.setOnClickListener(v -> {
@@ -122,57 +125,78 @@ public class ClosestFragment extends ListFragment {
 
     @Override
     public void onListItemClick(ListView l, View v, int position, long id) {
-        StationLocation clicked = (StationLocation) l.getItemAtPosition(position);
-        CharSequence[] items = {
-                getString(R.string.info),
-                getString(R.string.closest_navigate),
-                getString(R.string.closest_map)
-        };
+        showStationSheet((StationLocation) l.getItemAtPosition(position));
+    }
 
-        new AlertDialog.Builder(requireActivity())
-                .setTitle(clicked.getStation())
-                .setItems(items, (dialog, item) -> {
-                    switch (item) {
-                        case 0:
-                            Intent info = new Intent(getActivity(), InfoStationActivity.class);
-                            info.putExtra("Name", clicked.getStation());
-                            info.putExtra("ID", clicked.getId());
-                            startActivity(info);
-                            break;
-                        case 1:
-                            try {
-                                Uri navUri = Uri.parse("google.navigation:q=" + clicked.getLat() + "," + clicked.getLon());
-                                startActivity(new Intent(Intent.ACTION_VIEW, navUri));
-                            } catch (ActivityNotFoundException e) {
-                                Toast.makeText(getActivity(), R.string.closest_navigate_err, Toast.LENGTH_LONG).show();
-                            }
-                            break;
-                        case 2:
-                            try {
-                                Uri mapUri = Uri.parse("geo:0,0?q=" + clicked.getLat() + "," + clicked.getLon() + "(" + clicked.getStation() + ")");
-                                startActivity(new Intent(Intent.ACTION_VIEW, mapUri));
-                            } catch (ActivityNotFoundException e) {
-                                Toast.makeText(getActivity(), R.string.closest_map_err, Toast.LENGTH_LONG).show();
-                            }
-                            break;
-                    }
-                }).show();
+    /** Actions for a nearby station, in an M3 Expressive bottom sheet. */
+    private void showStationSheet(final StationLocation station) {
+        final BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        View content = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_station, null);
+        sheet.setContentView(content);
+
+        ((TextView) content.findViewById(R.id.sheet_station)).setText(station.getStation());
+        double metres = station.getAway();
+        String distance = StationLocationAdapter.formatDistance(metres);
+        if (metres < 5000)
+            distance += " · " + getString(R.string.closest_walk, (int) Math.max(1, Math.round(metres / 83.3)));
+        ((TextView) content.findViewById(R.id.sheet_distance)).setText(distance);
+
+        content.findViewById(R.id.sheet_departures).setOnClickListener(b -> {
+            Intent info = new Intent(getActivity(), InfoStationActivity.class);
+            info.putExtra("Name", station.getStation());
+            info.putExtra("ID", station.getId());
+            startActivity(info);
+            sheet.dismiss();
+        });
+
+        content.findViewById(R.id.sheet_walk).setOnClickListener(b -> {
+            openUri("google.navigation:q=" + station.getLat() + "," + station.getLon() + "&mode=w",
+                    R.string.closest_navigate_err);
+            sheet.dismiss();
+        });
+
+        content.findViewById(R.id.sheet_map).setOnClickListener(b -> {
+            openUri("geo:0,0?q=" + station.getLat() + "," + station.getLon()
+                    + "(" + Uri.encode(station.getStation()) + ")", R.string.closest_map_err);
+            sheet.dismiss();
+        });
+
+        content.findViewById(R.id.sheet_fav).setOnClickListener(b -> {
+            Utils.addAsStarred(station.getStation(), station.getId(), 1, requireContext());
+            Toast.makeText(getActivity(), R.string.closest_fav_added, Toast.LENGTH_SHORT).show();
+            sheet.dismiss();
+        });
+
+        content.findViewById(R.id.sheet_chat).setOnClickListener(b -> {
+            Intent chat = new Intent(getActivity(), ChatActivity.class);
+            chat.putExtra(DbAdapterConnection.KEY_NAME, ChatRooms.stationKey(station.getId()));
+            chat.putExtra(ChatActivity.EXTRA_TITLE, station.getStation());
+            startActivity(chat);
+            sheet.dismiss();
+        });
+
+        sheet.show();
+    }
+
+    private void openUri(String uri, int errorRes) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(getActivity(), errorRes, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         menu.add(Menu.NONE, 0, Menu.NONE, R.string.refresh)
-                .setIcon(R.drawable.ic_menu_refresh)
+                .setIcon(R.drawable.ic_refresh_24)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == 0) {
-            progressDialog = ProgressDialog.show(getActivity(),
-                    getString(R.string.patient),
-                    getString(R.string.closest_looking),
-                    true, false);
+            progress.setVisibility(View.VISIBLE);
             downloadStationListFromApi();
             return true;
         }
@@ -192,9 +216,7 @@ public class ClosestFragment extends ListFragment {
                 bestLocationFound = loc;
                 df.setMaximumFractionDigits(2);
                 btnUpdate.setVisibility(View.VISIBLE);
-                btnUpdate.setText(getString(R.string.closest_update_gps, df.format(loc.getAccuracy())));
-                ((MaterialTextView) requireView().findViewById(R.id.tv_title))
-                        .setText(R.string.closest_ok_gps);
+                showLocationStatus(loc, df);
                 updateListToBestLocation(loc);
             }
         }
@@ -209,12 +231,19 @@ public class ClosestFragment extends ListFragment {
                 bestLocationFound = loc;
                 df.setMaximumFractionDigits(2);
                 btnUpdate.setVisibility(View.VISIBLE);
-                btnUpdate.setText(getString(R.string.closest_update_gps, df.format(loc.getAccuracy())));
-                ((MaterialTextView) requireView().findViewById(R.id.tv_title))
-                        .setText(R.string.closest_ok_gps);
+                showLocationStatus(loc, df);
                 updateListToBestLocation(loc);
             }
         }
+    }
+
+    private void showLocationStatus(Location loc, DecimalFormat df) {
+        if (getView() == null)
+            return;
+        ((MaterialTextView) getView().findViewById(R.id.tv_title)).setText(R.string.closest_ok_gps);
+        TextView accuracy = getView().findViewById(R.id.tv_accuracy);
+        accuracy.setVisibility(View.VISIBLE);
+        accuracy.setText(getString(R.string.closest_accuracy, df.format(loc.getAccuracy())));
     }
 
     private void updateListToBestLocation(Location loc) {
@@ -229,7 +258,7 @@ public class ClosestFragment extends ListFragment {
             Log.e(TAG, "Time with cache: " + (System.currentTimeMillis() - startTime));
         } else {
             Ion.with(getActivity())
-                    .load("https://api.irail.be/stations.php?format=json")
+                    .load("https://api.irail.be/v1/stations/?format=json")
                     .as(new TypeToken<StationLocationApi>() {})
                     .setCallback((e, apiList) -> {
                         if (apiList != null && apiList.station != null) {
@@ -238,7 +267,7 @@ public class ClosestFragment extends ListFragment {
                             fillAdapterWithDistances(loc);
                             Log.e(TAG, "Time with API: " + (System.currentTimeMillis() - startTime));
                         }
-                        if (progressDialog != null) progressDialog.dismiss();
+                        if (progress != null) progress.setVisibility(View.GONE);
                     });
         }
     }
@@ -257,11 +286,11 @@ public class ClosestFragment extends ListFragment {
 
     private void downloadStationListFromApi() {
         Ion.with(getActivity())
-                .load("https://api.irail.be/stations.php?format=json")
+                .load("https://api.irail.be/v1/stations/?format=json")
                 .as(new TypeToken<StationLocationApi>() {})
                 .setCallback((e, apiList) -> {
                     if (apiList == null || apiList.station == null) {
-                        if (progressDialog != null) progressDialog.dismiss();
+                        if (progress != null) progress.setVisibility(View.GONE);
                         tvEmpty.setText(R.string.check_connection);
                         return;
                     }
@@ -274,7 +303,7 @@ public class ClosestFragment extends ListFragment {
                                 (int) (s.getLat() * 1E6), (int) (s.getLon() * 1E6), 0.0);
                     }
                     mDbHelper.close();
-                    if (progressDialog != null) progressDialog.dismiss();
+                    if (progress != null) progress.setVisibility(View.GONE);
                 });
     }
 
@@ -304,13 +333,12 @@ public class ClosestFragment extends ListFragment {
 
     @SuppressLint("MissingPermission")
     private void startLocationUpdates() {
-        StringBuilder txt = new StringBuilder();
-        for (String provider : locationManager.getAllProviders()) {
-            txt.append("<br>").append(provider).append(": <b>")
-                    .append(locationManager.isProviderEnabled(provider) ? "ON" : "OFF").append("</b>");
+        boolean anyProvider = false;
+        for (String provider : locationManager.getProviders(true)) {
+            if (!LocationManager.PASSIVE_PROVIDER.equals(provider))
+                anyProvider = true;
         }
-        txt.append("<br><br>").append(getString(R.string.closest_tuto_gps));
-        tvEmpty.setText(Html.fromHtml(txt.toString()));
+        tvEmpty.setText(anyProvider ? R.string.closest_wait_gps : R.string.closest_tuto_gps);
 
         try {
             locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, INT_MINTIME, INT_MINDISTANCE, locationGpsListener);

@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Train-wide disruption, tap for details. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/alert"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:textColor="@color/lighttextcolor2"
-    android:gravity="center"
-    android:padding="8dp"
-    android:textStyle="bold"
-    android:id="@+id/alert"
-    android:background="@color/primarycolor"
-    android:orientation="vertical">
-
-
-</TextView>
+    android:layout_marginStart="12dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_alert_card"
+    android:clickable="true"
+    android:drawablePadding="10dp"
+    android:ellipsize="end"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:maxLines="3"
+    android:paddingStart="14dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="12dp"
+    android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
+    android:textColor="?attr/colorOnErrorContainer"
+    app:drawableStartCompat="@drawable/ic_warning"
+    app:drawableTint="?attr/colorOnErrorContainer"
+    tools:text="Works between Leuven and Tienen" />

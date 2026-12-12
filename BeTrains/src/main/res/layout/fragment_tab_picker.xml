@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Station picker — Material 3 Expressive. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/primarycolor"
+    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -11,24 +12,22 @@
         android:id="@+id/my_awesome_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primarycolor"
+        android:background="?attr/colorSurface"
         app:theme="@style/MyToolBar" />
-    <include layout="@layout/colorstrip" />
+
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabs"
+        style="@style/Widget.Material3.TabLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primarycolor"
+        android:background="?attr/colorSurface"
         app:tabGravity="fill"
-        app:tabSelectedTextColor="@color/fab"
-        app:tabIndicatorColor="@color/fab"
-        app:tabMode="fixed"  />
+        app:tabMode="fixed" />
 
     <androidx.viewpager.widget.ViewPager
         android:id="@+id/pager"
         android:layout_width="match_parent"
-        android:layout_height="0px"
-        android:layout_weight="1"
-        android:background="@color/list_bg" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
 </LinearLayout>

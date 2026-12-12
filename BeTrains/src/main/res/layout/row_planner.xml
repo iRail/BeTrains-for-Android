@@ -1,215 +1,204 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    One connection in the planner — M3 Expressive segmented list item.
+    Corners and vertical spacing are set by ConnectionAdapter (grouped list:
+    24dp outer corners, 6dp inner corners, 2dp gaps; an expanded item
+    detaches and becomes fully rounded).
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/bg"
+    style="?attr/materialCardViewFilledStyle"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
     android:clickable="true"
     android:focusable="true"
-    android:orientation="vertical"
-    android:paddingLeft="16dp"
-    android:paddingRight="16dp"
-    android:paddingTop="16dp"
-    android:transitionName="bg">
+    android:transitionName="bg"
+    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+    app:cardCornerRadius="6dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/timeline"
-        android:layout_width="fill_parent"
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingBottom="8dp">
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="0dp"
+        <!-- Times + duration + trip track -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/departtime"
-                style="@style/TextElementBig"
+                style="@style/Planner.Time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="00:00"
-                android:transitionName="daparture" />
+                android:transitionName="daparture"
+                tools:text="14:32" />
 
             <TextView
                 android:id="@+id/delayD"
-                style="@style/TextElementBig"
+                style="@style/Planner.Delay"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:text="+X'"
-                android:textColor="@color/red" />
-        </androidx.appcompat.widget.LinearLayoutCompat>
+                android:layout_gravity="top"
+                android:layout_marginStart="2dp"
+                tools:text="+3′" />
 
-        <TextView
-            android:id="@+id/duration"
-            style="@style/TextElementBig"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textStyle="normal"
-            tools:text="xxhxx" />
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/arrivaltime"
-                style="@style/TextElementBig"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="99:99"
-                android:transitionName="arrival" />
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/duration"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:singleLine="true"
+                    android:textAppearance="?attr/textAppearanceLabelLargeEmphasized"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="1 h 05" />
+
+                <!-- One bar per train, weighted by ride time; dots are transfers -->
+                <LinearLayout
+                    android:id="@+id/trip_track"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:importantForAccessibility="no"
+                    android:orientation="horizontal" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/delayA"
-                style="@style/TextElementBig"
+                style="@style/Planner.Delay"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:text="+X'"
-                android:textColor="@color/red" />
-        </androidx.appcompat.widget.LinearLayoutCompat>
-    </androidx.appcompat.widget.LinearLayoutCompat>
+                android:layout_gravity="top"
+                android:layout_marginEnd="2dp"
+                tools:text="+3′" />
 
-    <LinearLayout
-        android:id="@+id/secondline"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingBottom="16dp">
+            <TextView
+                android:id="@+id/arrivaltime"
+                style="@style/Planner.Time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:transitionName="arrival"
+                tools:text="15:37" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/departure"
-            style="@style/TextElement"
-            android:layout_width="wrap_content"
-            android:layout_height="24dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/circle"
-            android:gravity="center"
-            android:minWidth="24dp"
-            android:textColor="@color/lighttextcolor2"
-            tools:text="*" />
-
-        <TextView
-            android:id="@+id/numberoftrains"
-            style="@style/TextElement"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            tools:text="Train" />
-
-        <LinearLayout
-            android:id="@+id/numberoftrainsll"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="horizontal" />
-
-        <TextView
-            android:id="@+id/arrival"
-            style="@style/TextElement"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/circle"
-            android:gravity="center"
-            android:singleLine="true"
-            android:textColor="@color/lighttextcolor2"
-            tools:text="X" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/viacontainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical" />
-
-    <TextView
-        android:id="@+id/alertText"
-        style="@style/TextAppearance.AppCompat.Small"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingBottom="8dp"
-        android:textColor="@android:color/holo_red_dark"
-        android:visibility="gone" />
-
-    <ImageView
-        android:id="@+id/occupancy"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="12dp"
-        android:alpha="0.35" />
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/card"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginBottom="8dp"
-        android:layout_marginLeft="4dp"
-        android:layout_marginRight="4dp"
-        app:cardCornerRadius="25dp"
-        android:layout_marginTop="4dp"
-        android:backgroundTint="@color/card_bg"
-        android:elevation="12dp"
-        android:transitionName="bg"
-        android:visibility="gone">
-
+        <!-- Platforms + summary -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/departurename"
-                style="@style/TextElementMid"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:gravity="center"
-                android:textStyle="bold"
-                tools:text="departure" />
-
-            <View
+                android:id="@+id/departure"
+                style="@style/Planner.Chip"
                 android:layout_width="wrap_content"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider" />
+                tools:text="Pl. 3" />
+
+            <TextView
+                android:id="@+id/numberoftrains"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:singleLine="true"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Direct · IC 2310" />
+
+            <ImageView
+                android:id="@+id/occupancy"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                app:tint="?attr/colorOnSurfaceVariant"
+                tools:src="@drawable/ic_occupancy_low" />
+
+            <TextView
+                android:id="@+id/arrival"
+                style="@style/Planner.Chip"
+                android:layout_width="wrap_content"
+                tools:text="Pl. 5" />
+        </LinearLayout>
+
+        <!-- Connection-specific alert -->
+        <TextView
+            android:id="@+id/alertText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_inline_alert"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:paddingStart="10dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:textAppearance="?attr/textAppearanceBodySmallEmphasized"
+            android:textColor="?attr/colorOnErrorContainer"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:drawableEndCompat="@drawable/ic_chevron_right"
+            app:drawableStartCompat="@drawable/ic_warning"
+            app:drawableTint="?attr/colorOnErrorContainer"
+            tools:text="Works between Leuven and Tienen"
+            tools:visibility="visible" />
+
+        <!-- Expanded itinerary -->
+        <LinearLayout
+            android:id="@+id/card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_itinerary"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <include
+                android:id="@+id/departure_row"
+                layout="@layout/row_planner_station" />
 
             <LinearLayout
                 android:id="@+id/lltrains"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical" />
 
-                <include layout="@layout/row_connection_detail" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/arrivalname"
-                style="@style/TextElementMid"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:gravity="center"
-                android:textStyle="bold"
-                tools:text="arrival" />
+            <include
+                android:id="@+id/arrival_row"
+                layout="@layout/row_planner_station" />
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
-
-</LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

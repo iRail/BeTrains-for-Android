@@ -85,7 +85,6 @@ public class IndexAdapter extends ArrayAdapter<String> implements SectionIndexer
             int add = 0;
             for (int i = 0; i < length; i++) {
                 String obj = list.get(i);
-                Log.e("CVE", obj);
                 if (unaccent(obj.toLowerCase()).contains(unaccent(toFilter.toLowerCase()))) {
                     if (toFilter.length() > 0 && obj.toLowerCase().startsWith(toFilter.toLowerCase())) {
                         tempList.add(add, obj);
@@ -110,13 +109,13 @@ public class IndexAdapter extends ArrayAdapter<String> implements SectionIndexer
             if (results.count > 0) {
 
                 alphaIndexer = new HashMap<>();
+                sections.clear();
                 ArrayList<String> items = (ArrayList<String>) results.values;
 
                 for (int i = 0; i < items.size(); i++) {
                     String s = items.get(i).substring(0, 1).toUpperCase();
                     if (constraint.length() > 0 && items.get(i).toUpperCase().startsWith(constraint.toString().toUpperCase()))
                         s = constraint.toString().toUpperCase();
-                    sections.clear();
                     if (!alphaIndexer.containsKey(s)) {
                         alphaIndexer.put(s, i);
                         sections.add(s);

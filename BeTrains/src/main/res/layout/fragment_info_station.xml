@@ -1,130 +1,225 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Station liveboard — Material 3 Expressive, edge-to-edge (see InfoStationActivity). -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/station_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/list_bg"
-    android:fitsSystemWindows="true"
+    android:background="?attr/colorSurface"
     android:orientation="vertical">
 
-    <RelativeLayout
+    <!-- Hero: station photo running behind the (transparent) app bar.
+         Fixed height (the status-bar inset is added by InfoStationFragment):
+         with wrap_content the photo's intrinsic size would fill the screen. -->
+    <FrameLayout
+        android:id="@+id/station_hero"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center">
-
+        android:layout_height="232dp">
 
         <ImageView
             android:id="@+id/image_header"
             android:layout_width="match_parent"
-            android:layout_height="150dp"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
             android:scaleType="centerCrop"
             android:src="@drawable/gare" />
 
-
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/my_awesome_toolbar"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:theme="@style/MyToolBar"
-            android:minHeight="?attr/actionBarSize" />
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_hero_scrim_full" />
 
-        <ImageButton
-            android:id="@+id/Button_pic"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/my_awesome_toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:minHeight="?attr/actionBarSize"
+                app:popupTheme="@style/Theme.MyTheme"
+                app:theme="@style/ThemeOverlay.Material3.Dark.ActionBar" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="40dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.85"
+                        android:letterSpacing="0.08"
+                        android:text="@string/info_station_departures"
+                        android:textAllCaps="true"
+                        android:textAppearance="?attr/textAppearanceLabelMediumEmphasized"
+                        android:textColor="@android:color/white" />
+
+                    <TextView
+                        android:id="@+id/station_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:shadowColor="#66000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="6"
+                        android:textAppearance="?attr/textAppearanceHeadlineMediumEmphasized"
+                        android:textColor="@android:color/white"
+                        tools:text="Bruxelles-Central" />
+                </LinearLayout>
+
+                <!-- Shown when no photo exists for this station -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/Button_pic"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/info_station_submit_picture_title"
+                    android:onClick="pic"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_photo_camera" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Sheet overlapping the bottom of the hero -->
+    <LinearLayout
+        android:id="@+id/info_list_pane"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="-28dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_sheet_top"
+        android:orientation="vertical">
+
+        <!-- Hour navigation: connected button group -->
+        <com.google.android.material.button.MaterialButtonGroup
+            style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_centerHorizontal="true"
-            android:layout_centerVertical="true"
-            android:layout_marginTop="?attr/actionBarSize"
-            android:gravity="center"
-            android:onClick="pic"
-            android:src="@android:drawable/ic_menu_camera"
-            android:visibility="gone" />
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp">
 
-    </RelativeLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/Button_prev"
+                style="@style/Widget.Material3Expressive.Button.TonalButton"
+                android:layout_width="56dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/planner_earlier"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:icon="@drawable/ic_chevron_left"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/title"
+                style="@style/Widget.Material3Expressive.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:fontFeatureSettings="tnum"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/loading"
+                android:textAppearance="?attr/textAppearanceTitleSmallEmphasized"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                app:backgroundTint="?attr/colorPrimaryContainer"
+                app:icon="@drawable/ic_schedule"
+                app:iconSize="18dp"
+                app:iconTint="?attr/colorOnPrimaryContainer" />
 
-    <LinearLayout
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@color/primarycolor"
-        android:gravity="center"
-        android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/Button_next"
+                style="@style/Widget.Material3Expressive.Button.TonalButton"
+                android:layout_width="56dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/planner_later"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:icon="@drawable/ic_chevron_right"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp" />
+        </com.google.android.material.button.MaterialButtonGroup>
 
-
-        <ImageButton
-            android:id="@+id/Button_prev"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            app:tint="@color/lighttextcolor2"
-            android:background="?android:attr/selectableItemBackground"
-            android:src="@android:drawable/ic_media_previous" />
-
-
-        <TextView
-            android:id="@+id/title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:textColor="@color/lighttextcolor2"
-            android:padding="8dp"
-            android:text="@string/loading"
-            android:textAppearance="?android:attr/textAppearanceLarge" />
-
-
-        <ImageButton
-            android:id="@+id/Button_next"
-            android:layout_width="48dp"
-            app:tint="@color/lighttextcolor2"
-            android:textColor="@color/lighttextcolor2"
-            android:layout_height="48dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:src="@android:drawable/ic_media_next" />
-    </LinearLayout>
-
-    <RelativeLayout
-        android:id="@+id/bottomPart"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/gradient"
-        android:gravity="center">
-
-
-        <!-- Linear progress indicator -->
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="4dp"
+            android:indeterminate="true"
             android:visibility="invisible"
             app:indeterminateAnimationType="contiguous"
             app:indicatorColor="@array/belgian_colors"
-            android:indeterminate="true" />
+            app:trackColor="@android:color/transparent"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="4dp" />
 
-    </RelativeLayout>
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swipeContainer"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <ListView
-            android:id="@android:id/list"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-    <LinearLayout
-        android:id="@android:id/empty"
-        android:layout_width="fill_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical">
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
-        <ProgressBar
-            style="?android:attr/progressBarStyleLarge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+                <ListView
+                    android:id="@android:id/list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:divider="@android:color/transparent"
+                    android:dividerHeight="2dp"
+                    android:listSelector="@android:color/transparent"
+                    android:paddingStart="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="16dp"
+                    android:scrollbarStyle="outsideOverlay"
+                    tools:listitem="@layout/row_info_station" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <FrameLayout
+                android:id="@android:id/empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    style="@style/Widget.Material3Expressive.CircularProgressIndicator.Wavy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:indeterminate="true" />
+            </FrameLayout>
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>

@@ -31,7 +31,7 @@
             android:gravity="center_vertical"
             android:paddingLeft="4dip"
             android:text="IC XXXX"
-            android:textColor="@color/darkblue"
+            android:textColor="@color/discrete_accent"
             android:textSize="16dip"
             android:textStyle="bold" />
 
@@ -42,6 +42,7 @@
             android:layout_weight="1"
             android:gravity="right"
             android:text="00:00"
+            android:textColor="@color/discrete_accent"
             android:textSize="16dip"
             android:textStyle="bold" />
 

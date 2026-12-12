@@ -1,70 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Train stop on the timeline: time · rail + dot · station · platform.
+     Fixed height so the rail segments of consecutive rows join up. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/listLayout"
-    android:layout_width="fill_parent"
-    android:layout_height="wrap_content"
-    android:clickable="false"
-
-    android:background="@drawable/ripple"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="16dip"
-    android:paddingRight="16dip">
+    android:paddingStart="12dp"
+    android:paddingEnd="16dp">
 
-    <View
-        android:id="@+id/left"
-        android:layout_width="2dp"
+    <LinearLayout
+        android:layout_width="52dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:singleLine="true"
+            android:textAppearance="?attr/textAppearanceTitleSmallEmphasized"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="15:17" />
+
+        <TextView
+            android:id="@+id/delay"
+            style="@style/Planner.Delay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            tools:text="+3′" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="20dp"
         android:layout_height="match_parent"
-        android:layout_marginRight="8dp"
-        android:background="@color/primarycolor" />
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp">
 
-    <TextView
-        android:id="@+id/time"
-        style="@android:style/TextAppearance.Medium"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:background="@color/blackbg"
-        android:gravity="center"
-        android:padding="6dp"
-        android:layout_marginBottom="8dip"
-        android:layout_marginTop="8dip"
-        android:text="XX:XX"
-        android:textColor="@color/darkyellow"
-        android:textStyle="bold" />
+        <View
+            android:id="@+id/rail_up"
+            android:layout_width="4dp"
+            android:layout_height="30dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="-2dp"
+            android:background="@drawable/bg_rail_done" />
 
+        <View
+            android:id="@+id/rail_down"
+            android:layout_width="4dp"
+            android:layout_height="30dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="-2dp"
+            android:background="@drawable/bg_rail_todo" />
 
-    <TextView
-        android:id="@+id/delay"
-        style="@style/TextElementMid"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:paddingLeft="6dip"
-        android:textColor="#FF0000"
-        android:textStyle="bold" />
+        <View
+            android:id="@+id/left"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_stop_dot_todo" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/station"
-        style="@style/TextElementMid"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="center"
-        android:text="TRAIN"
-        android:textColor="@color/darkblue"
-        android:textStyle="bold" />
-
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Bruxelles-Central" />
 
     <TextView
         android:id="@+id/platform"
+        style="@style/Planner.Chip"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:paddingLeft="16dp"
-        android:text="X"
-        android:textColor="@color/lightblue"
-        android:textSize="16dip"
-        android:textStyle="bold" />
-
-
+        android:layout_marginStart="8dp"
+        tools:text="Pl. 3" />
 </LinearLayout>

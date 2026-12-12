@@ -8,57 +8,70 @@ import android.widget.ArrayAdapter;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 import tof.cv.mpp.R;
 import tof.cv.mpp.bo.StationLocation;
 
+/** Closest stations — segmented list with distance chip and walking estimate. */
 public class StationLocationAdapter extends ArrayAdapter<StationLocation> {
-	public StationLocationAdapter(Context context, int rowResourceId,
-			ArrayList<StationLocation> items) {
-		super(context, rowResourceId, items);	
-	}
 
-	@Override
-	public View getView(int position, View convertView, ViewGroup parent) {
-		View v = convertView;
-		if (v == null) {
-			LayoutInflater vi = (LayoutInflater) super.getContext()
-					.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-			v = vi.inflate(R.layout.row_closest, null);
-		}
-		StationLocation station = getItem(position);
-		if (station != null) {
-			TextView tvName = (TextView) v.findViewById(R.id.tv_name);
-			TextView tvGps = (TextView) v.findViewById(R.id.tv_gps);
-			TextView tvDistance = (TextView) v.findViewById(R.id.tv_dis);
-			tvName.setText(station.getStation());
-			tvGps.setText(((int)(station.getLat()*10)/10.0+" - "+(int)(station.getLon()*10)/10.0));
-			int iDistance=(int)(station.getAway()/100);
-			tvDistance.setText((double)iDistance/10+"km");
+    /** Average walking speed, metres per minute (5 km/h). */
+    private static final double WALK_M_PER_MIN = 83.3;
 
-		}
-		return v;
-	}
-	
-    public static double distance(double sLat,double sLon,double eLat,double eLon){
-        double d2r = (Math.PI / 180);
+    public StationLocationAdapter(Context context, int rowResourceId, ArrayList<StationLocation> items) {
+        super(context, rowResourceId, items);
+    }
 
-        try{
-            double dlong = (eLon - sLon) * d2r;
-            double dlat = (eLat - sLat) * d2r;
-            double a =
-                Math.pow(Math.sin(dlat / 2.0), 2)
-                    + Math.cos(sLat * d2r)
-                    * Math.cos(eLat * d2r)
-                    * Math.pow(Math.sin(dlong / 2.0), 2);
-            double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    @Override
+    public View getView(int position, View convertView, ViewGroup parent) {
+        View v = convertView;
+        if (v == null)
+            v = LayoutInflater.from(getContext()).inflate(R.layout.row_closest, parent, false);
 
-            return 6367 * c * 1000;
+        int count = getCount();
+        if (count == 1)
+            v.setBackgroundResource(R.drawable.bg_seg_single);
+        else if (position == 0)
+            v.setBackgroundResource(R.drawable.bg_seg_top);
+        else if (position == count - 1)
+            v.setBackgroundResource(R.drawable.bg_seg_bottom);
+        else
+            v.setBackgroundResource(R.drawable.bg_seg_middle);
 
-
-        } catch(Exception e){
-            e.printStackTrace();
+        StationLocation station = getItem(position);
+        if (station != null) {
+            TextView tvName = v.findViewById(R.id.tv_name);
+            TextView tvWalk = v.findViewById(R.id.tv_gps);
+            TextView tvDistance = v.findViewById(R.id.tv_dis);
+            tvName.setText(station.getStation());
+            double metres = station.getAway();
+            tvDistance.setText(formatDistance(metres));
+            int minutes = (int) Math.max(1, Math.round(metres / WALK_M_PER_MIN));
+            if (metres < 5000) {
+                tvWalk.setVisibility(View.VISIBLE);
+                tvWalk.setText(getContext().getString(R.string.closest_walk, minutes));
+            } else {
+                tvWalk.setVisibility(View.GONE);
+            }
         }
-        return 0;
-}
+        return v;
+    }
+
+    /** 850 → "850 m", 1234 → "1.2 km" (locale decimal separator). */
+    public static String formatDistance(double metres) {
+        if (metres < 1000)
+            return Math.round(metres / 10) * 10 + " m";
+        return String.format(Locale.getDefault(), "%.1f km", metres / 1000);
+    }
+
+    public static double distance(double sLat, double sLon, double eLat, double eLon) {
+        double d2r = (Math.PI / 180);
+        double dlong = (eLon - sLon) * d2r;
+        double dlat = (eLat - sLat) * d2r;
+        double a = Math.pow(Math.sin(dlat / 2.0), 2)
+                + Math.cos(sLat * d2r) * Math.cos(eLat * d2r) * Math.pow(Math.sin(dlong / 2.0), 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return 6367 * c * 1000;
+    }
 }

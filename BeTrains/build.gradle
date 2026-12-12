@@ -13,10 +13,24 @@ android {
         }
     }
 
+    def keystorePropertiesFile = rootProject.file("keystore.properties")
+    def keystoreProperties = new Properties()
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+    }
+
     signingConfigs {
         debug {
             storeFile file("key_tof162debug")
 
+        }
+        if (keystorePropertiesFile.exists()) {
+            release {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
         }
     }
     defaultConfig {
@@ -24,13 +38,16 @@ android {
         applicationId "tof.cv.mpp"
         minSdkVersion 29
         targetSdkVersion 36
-        versionCode 6663
-        versionName "4.18.003"
+        versionCode 6671
+        versionName "5.0.01"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true
     }
     buildTypes {
         release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
             shrinkResources true
@@ -71,9 +88,9 @@ buildscript {
 }
 dependencies {
 
-    implementation 'androidx.work:work-runtime:2.11.1'
-    implementation 'com.firebaseui:firebase-ui-database:8.0.2'
-    implementation 'com.google.android.material:material:1.14.0-alpha09'
+    implementation 'androidx.work:work-runtime:2.11.2'
+    implementation 'com.firebaseui:firebase-ui-database:9.1.1'
+    implementation 'com.google.android.material:material:1.14.0-alpha10'
 
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.cardview:cardview:1.0.0'
@@ -87,7 +104,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-database:22.0.1'
     implementation 'com.google.firebase:firebase-core:21.1.1'
     implementation 'com.google.firebase:firebase-auth:24.0.1'
-    implementation platform('com.google.firebase:firebase-bom:34.9.0')
+    implementation platform('com.google.firebase:firebase-bom:34.11.0')
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-analytics'
 
@@ -101,7 +118,12 @@ dependencies {
     annotationProcessor 'com.github.bumptech.glide:compiler:5.0.5'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation "androidx.preference:preference:1.2.1"
-    implementation "androidx.activity:activity:1.12.4"
+    implementation "androidx.activity:activity:1.13.0"
+}
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
 }
 
 apply plugin: 'com.google.gms.google-services'

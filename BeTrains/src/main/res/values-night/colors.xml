@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primarycolor">@android:color/system_accent2_800</color>
+    <color name="primarycolor">@color/m3_surface</color>
     <color name="primarydarkcolor">@color/primarycolor</color>
     <color name="primarycolortranspa">@color/lightcolor</color>
     <color name="primarycolortransparent">#BB263238</color>
-    <color name="coloraccent">@android:color/system_accent1_200</color>
+    <color name="coloraccent">@color/m3_primary</color>
     <color name="background_tab_pressed">#6633B5E5</color>
-    <color name="action_bar_tint">@android:color/system_neutral1_600</color>
+    <color name="action_bar_tint">@color/m3_surface_container_high</color>
     <color name="mybg">@color/list_bg</color>
-    <color name="title_background">@android:color/system_neutral1_400</color>
-    <color name="fab">@android:color/system_accent1_200</color>
-    <color name="nav">@android:color/system_accent2_200</color>
-    <color name="navbg">@color/primarycolor</color>
+    <color name="title_background">@color/m3_surface_container_highest</color>
+    <color name="fab">@color/m3_primary</color>
+    <color name="nav">@color/m3_primary</color>
+    <color name="navbg">@color/m3_surface_container_low</color>
 
-    <color name="lighttextcolor">@android:color/system_neutral1_50</color>
-    <color name="lighttextcolor2">@android:color/system_neutral1_50</color>
-    <color name="darktextcolor">@android:color/system_neutral1_900</color>
-    <color name="toolbariconcolor">@android:color/system_neutral1_50</color>
+    <color name="lighttextcolor">@color/m3_on_surface</color>
+    <color name="lighttextcolor2">@color/m3_on_surface_variant</color>
+    <color name="darktextcolor">@color/m3_on_primary</color>
+    <color name="toolbariconcolor">@color/m3_on_surface</color>
 
     <color name="buttons">#cc000000</color>
     <color name="blackbg">#cc000000</color>
     <color name="red">#ffff0000</color>
 
-    <color name="background1">@android:color/system_neutral1_900</color>
+    <color name="background1">@color/m3_surface_container_lowest</color>
 
     <color name="appwidget_text">#ffffffff</color>
 
-    <color name="darkblue">@android:color/system_accent2_200</color>
+    <color name="darkblue">@color/m3_on_surface</color>
     <color name="lightblue">#ff3399ff</color>
     <color name="stationsymbol">#558B7D6B</color>
     <color name="darkyellow">#FFD700</color>
@@ -34,10 +34,10 @@
     <color name="textColorIconOverlay">#fff</color>
     <color name="textColorIconOverlayShadow">#000</color>
     <color name="sect_secondary">#4fff</color>
-    <color name="quickaction_disambig">@android:color/system_neutral1_800</color>
-    <color name="quickaction_disambig_divider">@android:color/system_neutral1_600</color>
+    <color name="quickaction_disambig">@color/m3_surface_container</color>
+    <color name="quickaction_disambig_divider">@color/m3_outline_variant</color>
 
-    <color name="edit_divider">@android:color/system_neutral1_300</color>
+    <color name="edit_divider">@color/m3_outline</color>
 
     <integer-array name="belgian_colors">
         <item>@color/belgian_color_1</item>
@@ -50,9 +50,9 @@
     <color name="belgian_color_3">#FFEE0000</color>
 
     <color name="transpa">#00EE0000</color>
-    <color name="list_bg">@android:color/system_neutral1_900</color>
-    <color name="list_bg_ripple">@android:color/system_neutral1_500</color>
-    <color name="card_bg">@android:color/system_neutral2_800</color>
+    <color name="list_bg">@color/m3_surface</color>
+    <color name="list_bg_ripple">@color/m3_surface_container_highest</color>
+    <color name="card_bg">@color/m3_surface_container</color>
 
     <array name="letter_tile_colors">
         <item>#f16364</item>
@@ -68,9 +68,52 @@
     <color name="nav_item_overlay">#20FFFFFF</color>
 
     <color name="send_bar_background">@color/primarycolor</color>
-    <color name="send_fab_background">@android:color/system_accent1_200</color>
-    <color name="send_fab_icon_tint">@android:color/system_neutral1_900</color>
-    <color name="send_bar_text">@android:color/system_neutral1_100</color>
-    <color name="send_bar_hint">@android:color/system_neutral1_400</color>
-    <color name="lightcolor">@android:color/system_neutral1_700</color>
+    <color name="send_fab_background">@color/m3_primary</color>
+    <color name="send_fab_icon_tint">@color/m3_on_primary</color>
+    <color name="send_bar_text">@color/m3_on_surface</color>
+    <color name="send_bar_hint">@color/m3_on_surface_variant</color>
+    <color name="lightcolor">@color/m3_surface_container_high</color>
+    <color name="discrete_accent">@color/m3_primary</color>
+    <color name="discrete_accent_bg">@color/m3_secondary_container</color>
+
+    <!-- Nav Drawer Colors -->
+    <color name="nav_item_checked_text">@color/m3_on_secondary_container</color>
+    <color name="nav_item_unchecked_text">@color/m3_on_surface_variant</color>
+    <color name="nav_item_checked_bg_color">@color/m3_secondary_container</color>
+
+
+    <!-- ===== BeTrains M3 colour scheme (static, no dynamic color) ===== -->
+    <color name="m3_primary">#FFA0CAFD</color>
+    <color name="m3_on_primary">#FF003258</color>
+    <color name="m3_primary_container">#FF194975</color>
+    <color name="m3_on_primary_container">#FFD1E4FF</color>
+    <color name="m3_secondary">#FFBBC7DB</color>
+    <color name="m3_on_secondary">#FF253140</color>
+    <color name="m3_secondary_container">#FF3B4858</color>
+    <color name="m3_on_secondary_container">#FFD7E3F7</color>
+    <color name="m3_tertiary">#FFD6BEE4</color>
+    <color name="m3_on_tertiary">#FF3B2948</color>
+    <color name="m3_tertiary_container">#FF523F5F</color>
+    <color name="m3_on_tertiary_container">#FFF2DAFF</color>
+    <color name="m3_error">#FFFFB4AB</color>
+    <color name="m3_on_error">#FF690005</color>
+    <color name="m3_error_container">#FF93000A</color>
+    <color name="m3_on_error_container">#FFFFDAD6</color>
+    <color name="m3_surface">#FF111418</color>
+    <color name="m3_on_surface">#FFE1E2E8</color>
+    <color name="m3_surface_variant">#FF43474E</color>
+    <color name="m3_on_surface_variant">#FFC3C6CF</color>
+    <color name="m3_outline">#FF8D9199</color>
+    <color name="m3_outline_variant">#FF43474E</color>
+    <color name="m3_inverse_surface">#FFE1E2E8</color>
+    <color name="m3_inverse_on_surface">#FF2E3135</color>
+    <color name="m3_inverse_primary">#FF36618E</color>
+    <color name="m3_surface_dim">#FF111418</color>
+    <color name="m3_surface_bright">#FF37393E</color>
+    <color name="m3_surface_container_lowest">#FF0C0E13</color>
+    <color name="m3_surface_container_low">#FF191C20</color>
+    <color name="m3_surface_container">#FF1D2024</color>
+    <color name="m3_surface_container_high">#FF272A2F</color>
+    <color name="m3_surface_container_highest">#FF32353A</color>
+    <color name="planner_route_card">@color/m3_surface</color>
 </resources>

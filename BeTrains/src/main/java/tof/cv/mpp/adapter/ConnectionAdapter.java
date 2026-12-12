@@ -3,7 +3,10 @@ package tof.cv.mpp.adapter;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Typeface;
+import android.graphics.Paint;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
+import android.view.animation.PathInterpolator;
 import android.graphics.drawable.Drawable;
 import android.text.Html;
 import android.view.LayoutInflater;
@@ -14,10 +17,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.shape.CornerFamily;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -46,6 +52,8 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
 
     private Map<String, TrainComposition.Composition.Segments.Segment.SegmentComposition> compositions = new HashMap<>();
     private final Set<Integer> expandedPositions = new HashSet<>();
+    private static final Object PAYLOAD_SHAPE = new Object();
+    private RecyclerView recyclerView;
 
     public interface CompositionRequestCallback {
         void onCompositionNeeded(String vehicleId);
@@ -76,6 +84,22 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
     }
 
     @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        this.recyclerView = recyclerView;
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ConnectionViewHolder holder, int position,
+            @NonNull List<Object> payloads) {
+        if (payloads.contains(PAYLOAD_SHAPE)) {
+            applyShape(holder, position);
+        } else {
+            super.onBindViewHolder(holder, position, payloads);
+        }
+    }
+
+    @Override
     public void onBindViewHolder(@NonNull final ConnectionViewHolder holder, int position) {
         final Connection conn = connection.get(position);
 
@@ -83,7 +107,15 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
         holder.card.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
 
         holder.parent.setOnClickListener(v -> {
-            int pos = holder.getAdapterPosition();
+            int pos = holder.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION)
+                return;
+            if (recyclerView != null) {
+                AutoTransition transition = new AutoTransition();
+                transition.setDuration(280);
+                transition.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));
+                TransitionManager.beginDelayedTransition(recyclerView, transition);
+            }
             if (expandedPositions.contains(pos)) {
                 expandedPositions.remove(pos);
                 holder.card.setVisibility(View.GONE);
@@ -92,13 +124,65 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
                 holder.card.setVisibility(View.VISIBLE);
                 requestCompositionsForConnection(conn);
             }
+            // The expanded item detaches from the group: reshape it and its neighbours.
+            applyShape(holder, pos);
+            if (pos > 0)
+                notifyItemChanged(pos - 1, PAYLOAD_SHAPE);
+            if (pos < getItemCount() - 1)
+                notifyItemChanged(pos + 1, PAYLOAD_SHAPE);
         });
+
+        applyShape(holder, position);
 
         if (conn != null) {
             bindBasicInfo(holder, conn);
             bindAlerts(holder, conn);
             bindOccupancy(holder, conn);
             bindExpandedDetails(holder, conn);
+        }
+    }
+
+    /**
+     * M3 Expressive segmented list: items of a group share 6dp inner corners and
+     * 2dp gaps, the group ends get 24dp corners. An expanded item detaches from
+     * the group, becomes fully rounded and gets a stronger container colour.
+     */
+    private void applyShape(ConnectionViewHolder holder, int position) {
+        if (holder.bg == null)
+            return;
+        Context ctx = holder.bg.getContext();
+        float density = ctx.getResources().getDisplayMetrics().density;
+        float outer = 24 * density;
+        float inner = 6 * density;
+
+        int total = getItemCount();
+        boolean expanded = expandedPositions.contains(position);
+        boolean groupTop = expanded || position == 0 || expandedPositions.contains(position - 1);
+        boolean groupBottom = expanded || position == total - 1 || expandedPositions.contains(position + 1);
+
+        float top = groupTop ? outer : inner;
+        float bottom = groupBottom ? outer : inner;
+        holder.bg.setShapeAppearanceModel(holder.bg.getShapeAppearanceModel().toBuilder()
+                .setTopLeftCorner(CornerFamily.ROUNDED, top)
+                .setTopRightCorner(CornerFamily.ROUNDED, top)
+                .setBottomLeftCorner(CornerFamily.ROUNDED, bottom)
+                .setBottomRightCorner(CornerFamily.ROUNDED, bottom)
+                .build());
+
+        holder.bg.setCardBackgroundColor(MaterialColors.getColor(holder.bg,
+                expanded ? com.google.android.material.R.attr.colorSurfaceContainerHighest
+                        : com.google.android.material.R.attr.colorSurfaceContainer));
+
+        ViewGroup.LayoutParams lp = holder.bg.getLayoutParams();
+        if (lp instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) lp;
+            int side = (int) (12 * density);
+            int gap = (int) (2 * density);
+            int detach = (int) (8 * density);
+            int marginTop = position == 0 ? (int) (8 * density) : (groupTop ? detach : 0);
+            int marginBottom = position == total - 1 ? (int) (12 * density) : (groupBottom ? detach : gap);
+            params.setMargins(side, marginTop, side, marginBottom);
+            holder.bg.setLayoutParams(params);
         }
     }
 
@@ -121,79 +205,158 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
     }
 
     private void bindBasicInfo(ConnectionViewHolder holder, Connection conn) {
-        String delayStr = " +" + Math.abs((Integer.valueOf(conn.getDeparture().getDelay()) / 60)) + "'";
-        holder.delayD.setText(!conn.getDeparture().getDelay().contentEquals("0") ? delayStr : "");
+        Context ctx = holder.parent.getContext();
 
-        delayStr = " +" + Math.abs((Integer.valueOf(conn.getArrival().getDelay()) / 60)) + "'";
-        holder.delayA.setText(!conn.getArrival().getDelay().contentEquals("0") ? delayStr : "");
+        holder.delayD.setText(formatDelay(conn.getDeparture().getDelay()));
+        holder.delayA.setText(formatDelay(conn.getArrival().getDelay()));
 
-        holder.departureName.setText(conn.getDeparture().getStation());
-        holder.departureName.setOnClickListener(v -> startStationInfoActivity(
-                conn.getDeparture().getStation(), conn.getDeparture().getTime(),
-                conn.getDeparture().getStationInfo().getId()));
+        bindPlatform(holder.departure, conn.getDeparture());
+        bindPlatform(holder.arrival, conn.getArrival());
 
-        holder.arrivalName.setText(conn.getArrival().getStation());
-        holder.arrivalName.setOnClickListener(v -> startStationInfoActivity(
-                conn.getArrival().getStation(), conn.getArrival().getTime(),
-                conn.getArrival().getStationInfo().getId()));
+        holder.triptime.setText(formatDuration(parseLong(conn.getDuration())));
 
-        holder.departure.setText(conn.getDeparture().getPlatform());
-        holder.departure.setTypeface(Typeface.DEFAULT_BOLD);
+        bindTime(holder.departtime, conn.getDeparture());
+        bindTime(holder.arrivaltime, conn.getArrival());
 
-        holder.arrival.setText(conn.getArrival().getPlatform());
-        holder.arrival.setTypeface(Typeface.DEFAULT_BOLD);
-
-        holder.triptime.setText(Html.fromHtml(" <b>" + Utils.formatDate(conn.getDuration(), true, false) + "</b>"));
-
-        holder.departtime.setText(conn.getDeparture().isCancelled() ? Html.fromHtml("<font color=\"red\">XXXX</font>")
-                : Utils.formatDate(conn.getDeparture().getTime(), false, false));
-        holder.arrivaltime.setText(conn.getArrival().isCancelled() ? Html.fromHtml("<font color=\"red\">XXXX</font>")
-                : Utils.formatDate(conn.getArrival().getTime(), false, false));
-
-        holder.numberoftrainsll.removeAllViews();
-        if (conn.getVias() != null && conn.getVias().via != null && !conn.getVias().via.isEmpty()) {
-            holder.numberoftrainsll.setVisibility(View.VISIBLE);
-            holder.numberoftrains.setVisibility(View.GONE);
-
-            LayoutInflater inflater = LayoutInflater.from(holder.numberoftrainsll.getContext());
-            holder.numberoftrainsll.addView(inflater.inflate(R.layout.atrain, holder.numberoftrainsll, false));
-            for (Via avia : conn.getVias().via) {
-                holder.numberoftrainsll.addView(inflater.inflate(R.layout.atrain, holder.numberoftrainsll, false));
+        // Trip track: one bar per train, weighted by ride time, dots for transfers.
+        boolean cancelled = conn.getDeparture().isCancelled() || conn.getArrival().isCancelled();
+        holder.tripTrack.removeAllViews();
+        List<Long> legs = new ArrayList<>();
+        long legStart = conn.getDeparture().getTimeLong();
+        boolean hasVias = conn.getVias() != null && conn.getVias().via != null && !conn.getVias().via.isEmpty();
+        if (hasVias) {
+            for (Via via : conn.getVias().via) {
+                legs.add(via.getArrival().getTimeLong() - legStart);
+                legStart = via.getDeparture().getTimeLong();
             }
+        }
+        legs.add(conn.getArrival().getTimeLong() - legStart);
+
+        float density = ctx.getResources().getDisplayMetrics().density;
+        for (int i = 0; i < legs.size(); i++) {
+            if (i > 0) {
+                View dot = new View(ctx);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                        (int) (6 * density), (int) (6 * density));
+                dlp.setMargins((int) (3 * density), 0, (int) (3 * density), 0);
+                dot.setBackgroundResource(R.drawable.bg_trip_transfer);
+                holder.tripTrack.addView(dot, dlp);
+            }
+            View bar = new View(ctx);
+            bar.setBackgroundResource(cancelled ? R.drawable.bg_trip_leg_cancelled : R.drawable.bg_trip_leg);
+            holder.tripTrack.addView(bar, new LinearLayout.LayoutParams(
+                    0, (int) (6 * density), Math.max(legs.get(i), 1)));
+        }
+
+        if (hasVias) {
+            int changes = conn.getVias().via.size();
+            holder.numberoftrains.setText(ctx.getResources()
+                    .getQuantityString(R.plurals.planner_changes, changes, changes));
         } else {
-            holder.numberoftrains.setVisibility(View.VISIBLE);
-            holder.numberoftrainsll.setVisibility(View.GONE);
-            holder.numberoftrains.setText(Html.fromHtml(Utils.getTrainId(conn.getDeparture().getVehicle())));
+            holder.numberoftrains.setText(ctx.getString(R.string.planner_direct) + " · "
+                    + formatTrainName(conn.getDeparture().getVehicle()));
+        }
+    }
+
+    private void bindTime(TextView tv, tof.cv.mpp.bo.Station station) {
+        tv.setText(Utils.formatDate(station.getTime(), false, false));
+        if (station.isCancelled()) {
+            tv.setPaintFlags(tv.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            tv.setTextColor(MaterialColors.getColor(tv, R.attr.colorError));
+        } else {
+            tv.setPaintFlags(tv.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            tv.setTextColor(MaterialColors.getColor(tv, com.google.android.material.R.attr.colorOnSurface));
+        }
+    }
+
+    /** Platform chip; switches to the error container when the platform changed. */
+    private void bindPlatform(TextView chip, tof.cv.mpp.bo.Station station) {
+        String platform = station.getPlatform();
+        if (platform == null || platform.isEmpty() || platform.contentEquals("?")) {
+            chip.setVisibility(View.INVISIBLE);
+            return;
+        }
+        chip.setVisibility(View.VISIBLE);
+        chip.setText(chip.getContext().getString(R.string.planner_platform, platform));
+        boolean changed = station.getPlatforminfo() != null && station.getPlatforminfo().normal == 0;
+        chip.setBackgroundResource(changed ? R.drawable.bg_platform_chip_warn : R.drawable.bg_platform_chip);
+        chip.setTextColor(MaterialColors.getColor(chip, changed
+                ? com.google.android.material.R.attr.colorOnErrorContainer
+                : com.google.android.material.R.attr.colorOnSecondaryContainer));
+    }
+
+    private static String formatDelay(String delaySeconds) {
+        long delay = parseLong(delaySeconds);
+        return delay == 0 ? "" : "+" + Math.abs(delay / 60) + "′";
+    }
+
+    /** 3720 → "1 h 02", 1680 → "28 min". */
+    private static String formatDuration(long seconds) {
+        long minutes = Math.abs(seconds) / 60;
+        long h = minutes / 60;
+        long m = minutes % 60;
+        if (h == 0)
+            return m + " min";
+        return h + " h " + (m < 10 ? "0" : "") + m;
+    }
+
+    /** "BE.NMBS.IC2310" → "IC 2310". */
+    private static String formatTrainName(String vehicle) {
+        if (vehicle == null)
+            return "";
+        return Utils.getTrainId(vehicle).replaceFirst("^([A-Za-z]+)(\\d)", "$1 $2");
+    }
+
+    private static long parseLong(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception e) {
+            return 0;
         }
     }
 
     private void bindAlerts(ConnectionViewHolder holder, Connection conn) {
-        if (conn.getAlerts() != null && conn.getAlerts().getNumber() > 0) {
-            String text = "";
-            if (conn.getAlerts().getAlertlist() != null)
-                for (Alert anAlert : conn.getAlerts().getAlertlist()) {
-                    boolean toDel = false;
-                    if (singleAlert != null)
-                        for (Alert aSingleAlert : singleAlert) {
-                            if (aSingleAlert.getHeader().contentEquals(anAlert.getHeader()))
-                                toDel = true;
-                        }
-                    if (!toDel)
-                        text += anAlert.getHeader() + "<br/>";
-                }
-
-            if (text.endsWith("<br/>"))
-                text = text.substring(0, text.length() - 5);
-
-            if (text.length() > 0) {
-                holder.alertText.setVisibility(View.VISIBLE);
-                holder.alertText.setText(Html.fromHtml(text));
-            } else
-                holder.alertText.setVisibility(View.GONE);
-
-        } else {
-            holder.alertText.setVisibility(View.GONE);
+        StringBuilder text = new StringBuilder();
+        StringBuilder html = new StringBuilder();
+        if (conn.getAlerts() != null && conn.getAlerts().getNumber() > 0
+                && conn.getAlerts().getAlertlist() != null) {
+            for (Alert anAlert : conn.getAlerts().getAlertlist()) {
+                boolean shared = false;
+                if (singleAlert != null)
+                    for (Alert aSingleAlert : singleAlert) {
+                        if (aSingleAlert.getHeader().contentEquals(anAlert.getHeader()))
+                            shared = true;
+                    }
+                // Alerts shared by every connection are already shown in the app bar.
+                if (shared)
+                    continue;
+                if (text.length() > 0)
+                    text.append("<br/>");
+                text.append(anAlert.getHeader());
+                html.append("<h3>").append(anAlert.getHeader()).append("</h3>");
+                if (anAlert.getDescription() != null)
+                    html.append(anAlert.getDescription());
+            }
         }
+
+        if (text.length() == 0) {
+            holder.alertText.setVisibility(View.GONE);
+            holder.alertText.setOnClickListener(null);
+            return;
+        }
+        holder.alertText.setVisibility(View.VISIBLE);
+        holder.alertText.setText(Html.fromHtml(text.toString(), Html.FROM_HTML_MODE_COMPACT));
+        final String details = html.toString();
+        holder.alertText.setOnClickListener(v -> {
+            androidx.appcompat.app.AlertDialog d = new MaterialAlertDialogBuilder(v.getContext())
+                    .setIcon(R.drawable.ic_warning)
+                    .setMessage(Html.fromHtml(details, Html.FROM_HTML_MODE_COMPACT))
+                    .setPositiveButton(R.string.ok, null)
+                    .show();
+            TextView message = d.findViewById(android.R.id.message);
+            if (message != null)
+                message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        });
     }
 
     private void bindOccupancy(ConnectionViewHolder holder, Connection conn) {
@@ -222,10 +385,13 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
         holder.lltrains.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(holder.lltrains.getContext());
 
+        bindStationRow(holder.departureRow, conn.getDeparture(), false);
+        bindStationRow(holder.arrivalRow, conn.getArrival(), true);
+
         long startTime = Long.valueOf(conn.getDeparture().getTime());
 
         // First Train View
-        View firstTrainView = inflater.inflate(R.layout.row_connection_detail, holder.lltrains, false);
+        View firstTrainView = inflater.inflate(R.layout.row_planner_leg, holder.lltrains, false);
         firstTrainView.setOnClickListener(view -> startTrainInfoActivity(conn.getDeparture().getVehicle()));
         holder.lltrains.addView(firstTrainView);
 
@@ -265,7 +431,12 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
                 loadStations(vStation, via);
 
                 // Add Next Train View (Departing from this Via)
-                View vNextTrain = inflater.inflate(R.layout.row_connection_detail, holder.lltrains, false);
+                View vNextTrain = inflater.inflate(R.layout.row_planner_leg, holder.lltrains, false);
+                // Transfer wait shown next to the train it waits for (not in the station row).
+                TextView wait = vNextTrain.findViewById(R.id.leg_wait);
+                wait.setText(formatDuration(via.getDeparture().getTimeLong() - via.getArrival().getTimeLong()));
+                wait.setVisibility(View.VISIBLE);
+                vStation.findViewById(R.id.tv_duration).setVisibility(View.GONE);
                 vNextTrain.setOnClickListener(view -> startTrainInfoActivity(via.getDeparture().getVehicle()));
                 holder.lltrains.addView(vNextTrain);
 
@@ -285,6 +456,17 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
 
         displayComposition(lastCompo, lastVehicle, holder.lltrains.getChildAt(holder.lltrains.getChildCount() - 1),
                 null, lastDuration);
+    }
+
+    private void bindStationRow(View row, tof.cv.mpp.bo.Station station, boolean isEnd) {
+        ((TextView) row.findViewById(R.id.station_time))
+                .setText(Utils.formatDate(station.getTime(), false, false));
+        ((TextView) row.findViewById(R.id.station_name)).setText(station.getStation());
+        row.findViewById(R.id.station_dot).setBackgroundResource(
+                isEnd ? R.drawable.bg_timeline_dot_end : R.drawable.bg_timeline_dot);
+        bindPlatform(row.findViewById(R.id.station_platform), station);
+        row.setOnClickListener(v -> startStationInfoActivity(station.getStation(), station.getTime(),
+                station.getStationInfo() != null ? station.getStationInfo().getId() : null));
     }
 
     @Override
@@ -520,40 +702,40 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
         TextView delayD;
         TextView delayA;
         TextView departure;
-        TextView departureName;
         TextView arrival;
-        TextView arrivalName;
         TextView triptime;
         TextView departtime;
         TextView arrivaltime;
         ImageView occupancy;
         TextView numberoftrains;
-        LinearLayout numberoftrainsll;
+        LinearLayout tripTrack;
         TextView alertText;
-        LinearLayout container;
         LinearLayout lltrains;
+        View departureRow;
+        View arrivalRow;
         View parent;
-        CardView card;
+        View card;
+        MaterialCardView bg;
 
         ConnectionViewHolder(@NonNull View v) {
             super(v);
-            container = v.findViewById(R.id.viacontainer);
             delayD = v.findViewById(R.id.delayD);
             delayA = v.findViewById(R.id.delayA);
             departure = v.findViewById(R.id.departure);
             arrival = v.findViewById(R.id.arrival);
-            departureName = v.findViewById(R.id.departurename);
-            arrivalName = v.findViewById(R.id.arrivalname);
             triptime = v.findViewById(R.id.duration);
             departtime = v.findViewById(R.id.departtime);
             arrivaltime = v.findViewById(R.id.arrivaltime);
             occupancy = v.findViewById(R.id.occupancy);
             numberoftrains = v.findViewById(R.id.numberoftrains);
-            numberoftrainsll = v.findViewById(R.id.numberoftrainsll);
+            tripTrack = v.findViewById(R.id.trip_track);
             alertText = v.findViewById(R.id.alertText);
             lltrains = v.findViewById(R.id.lltrains);
+            departureRow = v.findViewById(R.id.departure_row);
+            arrivalRow = v.findViewById(R.id.arrival_row);
             card = v.findViewById(R.id.card);
             this.parent = v;
+            bg = (MaterialCardView) v;
         }
     }
 
@@ -565,13 +747,13 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
         tvArrival.setText(aVia.getArrival().getPlatform());
 
         if (aVia.getArrival().getPlatforminfo() != null && aVia.getArrival().getPlatforminfo().normal == 0)
-            tvArrival.setText("!" + tvArrival.getText() + "!");
+            tvArrival.setTextColor(MaterialColors.getColor(tvArrival, R.attr.colorError));
 
         TextView tvDeparture = stationRow.findViewById(R.id.tv_departure_platform);
         tvDeparture.setText(aVia.getDeparture().getPlatform());
 
         if (aVia.getDeparture().getPlatforminfo() != null && aVia.getDeparture().getPlatforminfo().normal == 0)
-            tvDeparture.setText("!" + tvDeparture.getText() + "!");
+            tvDeparture.setTextColor(MaterialColors.getColor(tvDeparture, R.attr.colorError));
 
         ((TextView) stationRow.findViewById(R.id.tv_arrival_time))
                 .setText(Utils.formatDate(aVia.getArrival().getTime(), false, false));
@@ -579,8 +761,8 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
                 .setText(Utils.formatDate(aVia.getDeparture().getTime(), false, false));
         ((TextView) stationRow.findViewById(R.id.tv_station)).setText(aVia.getName());
 
-        if (aVia.getTimeBetween() != null)
-            ((TextView) stationRow.findViewById(R.id.tv_duration)).setText("(" + aVia.getTimeBetween() + ")");
+        long wait = aVia.getDeparture().getTimeLong() - aVia.getArrival().getTimeLong();
+        ((TextView) stationRow.findViewById(R.id.tv_duration)).setText(formatDuration(wait));
     }
 
     private void displayComposition(TrainComposition.Composition.Segments.Segment.SegmentComposition composition,
@@ -590,7 +772,7 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
             return;
         }
 
-        ((TextView) v.findViewById(R.id.train_name)).setText(name.replace("BE.NMBS.", ""));
+        ((TextView) v.findViewById(R.id.train_name)).setText(formatTrainName(name));
 
         long duration = 0;
         if (aVia != null) {
@@ -599,10 +781,10 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
             duration = prevtime; // In the call for last segment, "prevtime" arg is actually duration
         }
 
-        ((TextView) v.findViewById(R.id.tv_duration)).setText(Utils.formatDate(duration, true, false));
+        ((TextView) v.findViewById(R.id.tv_duration)).setText(formatDuration(duration));
 
         LinearProgressIndicator progress = v.findViewById(R.id.composition_progress);
-        if (composition == null) {
+        if (!compositions.containsKey(name)) {
             v.findViewById(R.id.trainiconloco).setVisibility(View.GONE);
             v.findViewById(R.id.trainicon).setVisibility(View.GONE);
             progress.show();
@@ -610,6 +792,12 @@ public class ConnectionAdapter extends RecyclerView.Adapter<ConnectionAdapter.Co
         }
 
         progress.hide();
+
+        if (composition == null || composition.units == null || composition.units.unit == null || composition.units.unit.isEmpty()) {
+            v.findViewById(R.id.trainiconloco).setVisibility(View.GONE);
+            v.findViewById(R.id.trainicon).setVisibility(View.GONE);
+            return;
+        }
 
         if (composition.units.unit.size() > 1) {
             try {

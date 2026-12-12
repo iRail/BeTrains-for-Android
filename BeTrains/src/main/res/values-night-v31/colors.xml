@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dynamic (wallpaper) colours intentionally disabled: the app uses the static
+     BeTrains M3 scheme defined in values/colors.xml and values-night/colors.xml. -->
+<resources />

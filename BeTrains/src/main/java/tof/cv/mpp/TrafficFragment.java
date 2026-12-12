@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
+import android.content.Intent;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +16,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import com.google.android.material.color.MaterialColors;
 
 import com.google.gson.Gson;
 
@@ -32,7 +37,7 @@ public class TrafficFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_traffic, null);
+        return inflater.inflate(R.layout.fragment_traffic, container, false);
     }
 
     @Override
@@ -56,36 +61,48 @@ public class TrafficFragment extends Fragment {
         // Hide recycler initially
         view.findViewById(R.id.recycler).setVisibility(View.GONE);
 
-        String url = "https://api.irail.be/disturbances/?format=json&lang=" + lang;
+        view.findViewById(R.id.btn_link_official).setOnClickListener(v -> {
+            String link = "https://www.belgiantrain.be/" + lang + "/travel-info/current/ongoing-disturbances-and-works/ongoing-works";
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+            startActivity(i);
+        });
 
-        // Fetch data using HttpURLConnection (Ion is broken on SDK 36)
+        SwipeRefreshLayout swipe = view.findViewById(R.id.swipeContainer);
+        swipe.setColorSchemeColors(MaterialColors.getColor(swipe, R.attr.colorPrimary));
+        swipe.setProgressBackgroundColorSchemeColor(MaterialColors.getColor(swipe, R.attr.colorSurfaceContainerHigh));
+        swipe.setOnRefreshListener(this::load);
+
+        load();
+    }
+
+    /** Fetches the iRail disturbances (HttpURLConnection: Ion is broken on SDK 36). */
+    private void load() {
+        if (getView() != null)
+            getView().findViewById(R.id.progress).setVisibility(View.VISIBLE);
+        final String url = "https://api.irail.be/disturbances/?format=json&lang=" + lang;
         new Thread(() -> {
+            Perturbations result = null;
             try {
                 URL apiUrl = new URL(url);
                 HttpURLConnection conn = (HttpURLConnection) apiUrl.openConnection();
                 conn.setRequestProperty("User-Agent", "WazaBe: BeTrains " + BuildConfig.VERSION_NAME + " for Android");
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(10000);
-
-                int code = conn.getResponseCode();
-                if (code == 200) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                if (conn.getResponseCode() == 200) {
                     StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        sb.append(line);
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+                        String line;
+                        while ((line = reader.readLine()) != null)
+                            sb.append(line);
                     }
-                    reader.close();
-
-                    Perturbations result = new Gson().fromJson(sb.toString(), Perturbations.class);
-                    new Handler(Looper.getMainLooper()).post(() -> onDataLoaded(result));
-                } else {
-                    new Handler(Looper.getMainLooper()).post(() -> onDataLoaded(null));
+                    result = new Gson().fromJson(sb.toString(), Perturbations.class);
                 }
                 conn.disconnect();
             } catch (Exception ex) {
-                new Handler(Looper.getMainLooper()).post(() -> onDataLoaded(null));
+                ex.printStackTrace();
             }
+            final Perturbations finalResult = result;
+            new Handler(Looper.getMainLooper()).post(() -> onDataLoaded(finalResult));
         }).start();
     }
 
@@ -93,18 +110,21 @@ public class TrafficFragment extends Fragment {
         if (getView() == null)
             return;
 
+        getView().findViewById(R.id.progress).setVisibility(View.INVISIBLE);
+        ((SwipeRefreshLayout) getView().findViewById(R.id.swipeContainer)).setRefreshing(false);
         try {
-            if (result != null && result.disturbance != null) {
+            if (result != null && result.disturbance != null && !result.disturbance.isEmpty()) {
                 RecyclerView recyclerView = getView().findViewById(R.id.recycler);
                 recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
                 TrafficAdapter adapter = new TrafficAdapter(getContext(), result);
                 recyclerView.setAdapter(adapter);
                 recyclerView.setVisibility(View.VISIBLE);
                 getView().findViewById(android.R.id.empty).setVisibility(View.GONE);
-            } else if (result != null) {
-                ((TextView) getView().findViewById(android.R.id.empty)).setText(R.string.issues_empty);
             } else {
-                ((TextView) getView().findViewById(android.R.id.empty)).setText(R.string.check_connection);
+                getView().findViewById(R.id.recycler).setVisibility(View.GONE);
+                TextView empty = getView().findViewById(android.R.id.empty);
+                empty.setVisibility(View.VISIBLE);
+                empty.setText(result != null ? R.string.issues_empty : R.string.check_connection);
             }
         } catch (Exception ex) {
             ex.printStackTrace();

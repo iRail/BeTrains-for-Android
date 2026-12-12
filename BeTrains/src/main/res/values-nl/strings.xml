@@ -164,4 +164,44 @@
     <string name="deleteaccount">DELETE ALL MY DATA</string>
     <string name="deleteaccountsum">Remove my account from the app</string>
 
+    <string name="traffic_official_title">Officiële Verkeersinfo</string>
+    <string name="traffic_official_message">Ga naar de officiële SNCB/NMBS website voor alle verkeersinfo.</string>
+    <string name="traffic_official_button">Bezoek website</string>
+
+    <!-- Planner (M3 Expressive redesign) -->
+    <string name="planner_from">Van</string>
+    <string name="planner_to">Naar</string>
+    <string name="planner_swap">Stations omwisselen</string>
+    <string name="planner_earlier">Een uur vroeger</string>
+    <string name="planner_later">Een uur later</string>
+    <string name="planner_direct">Rechtstreeks</string>
+    <string name="planner_platform">Spoor %s</string>
+    <string name="planner_transfer_time">Overstap · %s</string>
+    <plurals name="planner_changes">
+        <item quantity="one">%d overstap</item>
+        <item quantity="other">%d overstappen</item>
+    </plurals>
+    <!-- Station / train info (M3 Expressive redesign) -->
+    <string name="info_station_departures">Vertrek</string>
+    <string name="info_platform_label">Spoor</string>
+    <string name="info_train_delay">%d′ vertraging</string>
+    <string name="info_train_on_time">Op tijd</string>
+    <!-- Chat (M3 Expressive redesign) -->
+    <string name="chat_posting_as">Je schrijft als %s</string>
+    <string name="send">Verzenden</string>
+    <string name="chat_empty_room">Nog geen berichten — begin het gesprek!</string>
+    <string name="station_picker_search">Zoek een station</string>
+    <string name="traffic_type_works">Werken</string>
+    <string name="traffic_type_disruption">Storing</string>
+    <string name="traffic_open_link">Openen</string>
+    <string name="closest_accuracy">Nauwkeurigheid ±%s m</string>
+    <string name="closest_walk">≈ %d min te voet</string>
+    <string name="notif_title">Volg deze trein</string>
+    <string name="notif_start">Volg deze trein</string>
+    <string name="notif_stop">Stop met volgen</string>
+    <string name="closest_departures">Volgende vertrekken</string>
+    <string name="closest_walk_there">Wandel erheen</string>
+    <string name="closest_map_short">Kaart</string>
+    <string name="closest_favourite">Favoriet</string>
+    <string name="closest_fav_added">Toegevoegd aan favorieten</string>
 </resources>

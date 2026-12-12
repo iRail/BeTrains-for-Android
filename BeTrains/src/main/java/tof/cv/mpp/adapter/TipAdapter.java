@@ -51,6 +51,17 @@ public class TipAdapter  extends RecyclerView.Adapter<TipAdapter.MyViewHolder> {
         holder.tip.setText(map.get("tip"));
         holder.text.setText(map.get("title"));
 
+        // Segmented list corners (M3 Expressive)
+        int count = getItemCount();
+        if (count == 1)
+            holder.itemView.setBackgroundResource(R.drawable.bg_seg_single);
+        else if (position == 0)
+            holder.itemView.setBackgroundResource(R.drawable.bg_seg_top);
+        else if (position == count - 1)
+            holder.itemView.setBackgroundResource(R.drawable.bg_seg_bottom);
+        else
+            holder.itemView.setBackgroundResource(R.drawable.bg_seg_middle);
+
     }
 
     // Return the size of your dataset (invoked by the layout manager)

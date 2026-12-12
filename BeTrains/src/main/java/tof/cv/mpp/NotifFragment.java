@@ -44,24 +44,22 @@ public class NotifFragment extends Fragment {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             notif = ((NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications().length;
             if (notif > 0)
-                ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.cancel));
+                ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.notif_stop));
             else
-                ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.ok));
+                ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.notif_start));
         }
 
         if (ContextCompat.checkSelfPermission(
                 getContext(),
                 android.Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED){
-            getView().findViewById(R.id.buttonnotif).setVisibility(View.GONE);
-            getView().findViewById(R.id.textnotif).setVisibility(View.GONE);
+            getView().findViewById(R.id.card_settings).setVisibility(View.GONE);
         }
         else
         {
-            Toast.makeText(getActivity(), R.string.notif_refused, Toast.LENGTH_LONG).show();
+            //Toast.makeText(getActivity(), R.string.notif_refused, Toast.LENGTH_LONG).show();
             //ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0);
-            getView().findViewById(R.id.buttonnotif).setVisibility(View.VISIBLE);
-            getView().findViewById(R.id.textnotif).setVisibility(View.VISIBLE);
+            getView().findViewById(R.id.card_settings).setVisibility(View.VISIBLE);
         }
     }
 
@@ -74,7 +72,7 @@ public class NotifFragment extends Fragment {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             notif = ((NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications().length;
             if (notif > 0)
-                ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.cancel));
+                ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.notif_stop));
         }
 
 
@@ -95,13 +93,19 @@ public class NotifFragment extends Fragment {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     notif = ((NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications().length;
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                        && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0);
+                    return;
+                }
                 Bundle params = new Bundle();
                 mFirebaseAnalytics.logEvent("ButtonNotif", params);
                 if (notif > 0) {
                     NotificationManagerCompat.from(getContext()).cancel(0);
                     notif = 0;
                     WorkManager.getInstance(getContext()).cancelAllWork();
-                    ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.ok));
+                    ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.notif_start));
 
                 } else {
                     Data.Builder data = new Data.Builder();
@@ -114,7 +118,7 @@ public class NotifFragment extends Fragment {
                     WorkManager.getInstance(getContext()).enqueue(notifRequest);
 
                     if (getView() != null)
-                        ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.cancel));
+                        ((Button) getView().findViewById(R.id.button)).setText(getString(R.string.notif_stop));
                 }
             }
 

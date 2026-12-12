@@ -42,6 +42,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import tof.cv.mpp.Utils.ChatRooms;
 import tof.cv.mpp.Utils.DbAdapterConnection;
 import tof.cv.mpp.adapter.MessageViewHolder;
 import tof.cv.mpp.bo.Message;
@@ -54,10 +55,15 @@ public class ChatFragment extends Fragment {
     private FloatingActionButton btnSend;
     private EditText messageTxtField;
     String trainId;
+    /** Optional room title (e.g. the station name); falls back to {@link ChatRooms#displayName}. */
+    String title;
     DatabaseReference ref;
     Resources res;
     int tileSize;
     RecyclerView mMessageRecyclerView;
+
+    private static final int VIEW_OTHER = 0;
+    private static final int VIEW_ME = 1;
 
     private static final int MENU_FILTER = 0;
     private static final int MENU_PROFILE = 1;
@@ -65,7 +71,7 @@ public class ChatFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_chat, null);
+        return inflater.inflate(R.layout.fragment_chat, container, false);
     }
 
     @Override
@@ -82,6 +88,7 @@ public class ChatFragment extends Fragment {
         messageTxtField = getView().findViewById(R.id.yourmessage);
 
         setBtnSendListener();
+        mTitleText.setOnClickListener(v -> startActivity(new Intent(getActivity(), ProfileSettingsActivity.class)));
         update();
 
         boolean isTablet = this.getActivity().getResources().getBoolean(R.bool.tablet_layout);
@@ -134,10 +141,20 @@ public class ChatFragment extends Fragment {
     }
 
     public void update() {
-        if (trainId == null)
-            ((AppCompatActivity) getActivity()).getSupportActionBar().setTitle(R.string.activity_label_chat);
-        else
-            ((AppCompatActivity) getActivity()).getSupportActionBar().setTitle("" + trainId);
+        if (getActivity() instanceof AppCompatActivity
+                && ((AppCompatActivity) getActivity()).getSupportActionBar() != null) {
+            if (trainId == null)
+                ((AppCompatActivity) getActivity()).getSupportActionBar().setTitle(R.string.activity_label_chat);
+            else
+                ((AppCompatActivity) getActivity()).getSupportActionBar().setTitle(
+                        title != null ? title : ChatRooms.displayName(getContext(), trainId));
+        }
+        // The Firebase adapter is created once: re-creating it (it used to be rebuilt on
+        // every resume / post) left several live listeners feeding the same
+        // RecyclerView and crashed with "Inconsistency detected".
+        if (mFirebaseAdapter != null || getView() == null)
+            return;
+
         mMessageRecyclerView = (RecyclerView) getView().findViewById(R.id.recyclerview);
 
         ref = FirebaseDatabase.getInstance().getReference().child("chat").getRef();
@@ -153,11 +170,19 @@ public class ChatFragment extends Fragment {
 
         mFirebaseAdapter = new FirebaseRecyclerAdapter<Message, MessageViewHolder>(options) {
 
+            @Override
+            public int getItemViewType(int position) {
+                Message m = getItem(position);
+                String me = PreferenceManager.getDefaultSharedPreferences(getContext()).getString("prefmail", "");
+                return (me != null && !me.isEmpty() && me.equals(m.user_id)) ? VIEW_ME : VIEW_OTHER;
+            }
+
             @NonNull
             @Override
             public MessageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
                 View view = LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.row_message, parent, false);
+                        .inflate(viewType == VIEW_ME ? R.layout.row_message_me : R.layout.row_message,
+                                parent, false);
                 return new MessageViewHolder(view);
             }
 
@@ -166,38 +191,40 @@ public class ChatFragment extends Fragment {
                     int position, @NonNull final Message message) {
                 viewHolder.getNickname().setText(message.getUser_name());
 
+                // Animated GIF links are shown inline, the URL is removed from the text.
+                viewHolder.image.setVisibility(View.GONE);
+                viewHolder.image.setImageDrawable(null);
                 if (message.getUser_message() != null && message.getUser_message().contains("http")) {
-                    List<String> extractedUrls = extractUrls(message.getUser_message());
-
-                    for (String url : extractedUrls) {
+                    for (String url : extractUrls(message.getUser_message())) {
                         if (url.endsWith(".gif")) {
-                            message.setUserMessage(message.getUser_message().replace(url, ""));
+                            message.setUserMessage(message.getUser_message().replace(url, "").trim());
+                            viewHolder.image.setVisibility(View.VISIBLE);
                             Glide.with(viewHolder.image).load(url).into(viewHolder.image);
                             break;
                         }
                     }
-                } else
-                    viewHolder.image.setImageDrawable(null);
+                }
 
-                viewHolder.getMessagebody().setText(message.getUser_message());
+                String body = message.getUser_message();
+                viewHolder.getMessagebody().setText(body);
+                viewHolder.getMessagebody().setVisibility(body == null || body.isEmpty() ? View.GONE : View.VISIBLE);
 
-                if (message.getEntry_date().contains(":"))
-                    viewHolder.getTime()
-                            .setText(message.getEntry_date().substring(0, message.getEntry_date().lastIndexOf(":")));
-                else
-                    viewHolder.getTime().setText(message.getEntry_date());
+                String date = message.getEntry_date() != null ? message.getEntry_date() : "";
+                viewHolder.getTime().setText(date.contains(":") ? date.substring(0, date.lastIndexOf(":")) : date);
 
-                viewHolder.getTrainid().setText(message.getTrain_id());
+                // Room chip only in the global feed (inside a room it is redundant).
+                String room = message.getTrain_id();
+                if (trainId == null && room != null && !room.isEmpty()) {
+                    viewHolder.getTrainid().setVisibility(View.VISIBLE);
+                    viewHolder.getTrainid().setText(ChatRooms.displayName(getContext(), room));
+                    viewHolder.getTrainid().setCompoundDrawablesRelativeWithIntrinsicBounds(
+                            ChatRooms.isStation(room) ? R.drawable.ic_place_12 : R.drawable.ic_train_12, 0, 0, 0);
+                } else {
+                    viewHolder.getTrainid().setVisibility(View.GONE);
+                }
 
-                if (message.beta)
-                    viewHolder.beta.setVisibility(View.VISIBLE);
-                else
-                    viewHolder.beta.setVisibility(View.GONE);
-
-                if (message.donator)
-                    viewHolder.donator.setVisibility(View.VISIBLE);
-                else
-                    viewHolder.donator.setVisibility(View.GONE);
+                viewHolder.beta.setVisibility(message.beta ? View.VISIBLE : View.GONE);
+                viewHolder.donator.setVisibility(message.donator ? View.VISIBLE : View.GONE);
 
                 if (message.pic_url != null && message.pic_url.length() > 0)
                     Picasso.get().load(message.pic_url).into(viewHolder.iv);
@@ -211,21 +238,23 @@ public class ChatFragment extends Fragment {
                 viewHolder.itemView.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
+                        String key = message.getTrain_id();
+                        if (key == null || key.isEmpty())
+                            return;
                         if (trainId == null) {
-                            Bundle bundle = new Bundle();
-                            bundle.putString(DbAdapterConnection.KEY_NAME,
-                                    message.getTrain_id());
-                            Intent mIntent = new Intent(getContext(),
-                                    ChatActivity.class);
-                            mIntent.putExtras(bundle);
+                            // Global feed → open that room.
+                            Intent mIntent = new Intent(getContext(), ChatActivity.class);
+                            mIntent.putExtra(DbAdapterConnection.KEY_NAME, key);
+                            mIntent.putExtra(ChatActivity.EXTRA_TITLE, ChatRooms.displayName(getContext(), key));
                             startActivityForResult(mIntent, 0);
+                        } else if (ChatRooms.isStation(key)) {
+                            Intent i = new Intent(getActivity(), InfoStationActivity.class);
+                            i.putExtra("Name", ChatRooms.displayName(getContext(), key));
+                            i.putExtra("ID", "BE.NMBS." + ChatRooms.stationId(key));
+                            startActivity(i);
                         } else {
-                            Intent i = new Intent(getActivity(),
-                                    InfoTrainActivity.class);
-
-                            i.putExtra(DbAdapterConnection.KEY_NAME,
-                                    message.getTrain_id());
-
+                            Intent i = new Intent(getActivity(), InfoTrainActivity.class);
+                            i.putExtra(DbAdapterConnection.KEY_NAME, key);
                             startActivity(i);
                         }
                     }
@@ -239,32 +268,38 @@ public class ChatFragment extends Fragment {
 
                 int itemCount = getItemCount();
 
-                TextView messagesEmpty = (TextView) getActivity().findViewById(
-                        R.id.emptychat);
+                TextView messagesEmpty = getView().findViewById(R.id.emptychat);
 
-                if (itemCount > 0) {
-                    if (getActivity() instanceof InfoTrainActivity)
-                        ((InfoTrainActivity) getActivity()).setChatBadge(itemCount);
-                    if (messagesEmpty != null) {
-                        messagesEmpty.setVisibility(View.GONE);
-                        getView().findViewById(R.id.recyclerview).setVisibility(View.VISIBLE);
-                        getView().findViewById(R.id.send_layout).setVisibility(View.VISIBLE);
-                    }
-                } else if (messagesEmpty != null) {
-                    messagesEmpty.setVisibility(View.VISIBLE);
-                    getView().findViewById(R.id.recyclerview).setVisibility(View.GONE);
-                    getView().findViewById(R.id.send_layout).setVisibility(View.GONE);
-                    messagesEmpty.setText(R.string.chat_no_message);
+                if (itemCount > 0 && getActivity() instanceof InfoTrainActivity)
+                    ((InfoTrainActivity) getActivity()).setChatBadge(itemCount);
+                if (messagesEmpty != null) {
+                    messagesEmpty.setVisibility(itemCount > 0 ? View.GONE : View.VISIBLE);
+                    messagesEmpty.setText(trainId != null ? R.string.chat_empty_room : R.string.chat_no_message);
                 }
+                getView().findViewById(R.id.recyclerview).setVisibility(itemCount > 0 ? View.VISIBLE : View.GONE);
+                // In a room the composer stays available, so the first message can be posted.
+                getView().findViewById(R.id.send_layout).setVisibility(trainId != null ? View.VISIBLE : View.GONE);
             }
         };
 
+        // Chat order: oldest at the top, newest just above the composer.
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getActivity());
-        mLayoutManager.setReverseLayout(true);
         mLayoutManager.setStackFromEnd(true);
         mMessageRecyclerView.setLayoutManager(mLayoutManager);
         mMessageRecyclerView.setAdapter(mFirebaseAdapter);
-        mFirebaseAdapter.startListening();
+        mFirebaseAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onItemRangeInserted(int positionStart, int itemCount) {
+                int last = mFirebaseAdapter.getItemCount() - 1;
+                int lastVisible = mLayoutManager.findLastCompletelyVisibleItemPosition();
+                // Follow new messages when the user is already at the bottom.
+                if (last >= 0 && (lastVisible == RecyclerView.NO_POSITION || lastVisible >= positionStart - 1))
+                    mMessageRecyclerView.scrollToPosition(last);
+            }
+        });
+        // Listening is started in onStart() and stopped in onStop() only.
+        if (isAdded() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
+            mFirebaseAdapter.startListening();
     }
 
     @Override
@@ -282,15 +317,20 @@ public class ChatFragment extends Fragment {
     }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
+    public void onDestroyView() {
+        // The adapter belongs to this view: drop it so a recreated view gets a fresh one.
+        if (mFirebaseAdapter != null) {
+            mFirebaseAdapter.stopListening();
+            mFirebaseAdapter = null;
+        }
+        super.onDestroyView();
     }
 
     public void onResume() {
         super.onResume();
 
-        mTitleText.setText(PreferenceManager.getDefaultSharedPreferences(
-                getActivity()).getString("prefname", "Anonymous"));
+        mTitleText.setText(getString(R.string.chat_posting_as, PreferenceManager.getDefaultSharedPreferences(
+                getActivity()).getString("prefname", "Anonymous")));
 
         View mSendLayout = getView().findViewById(
                 R.id.send_layout);

@@ -71,14 +71,16 @@ public class PlannerViewModel extends AndroidViewModel {
         }
 
         repository.getTrainComposition(vehicleId, (e, composition) -> {
+            Map<String, TrainComposition.Composition.Segments.Segment.SegmentComposition> map = compositions
+                    .getValue();
+            if (map == null)
+                map = new HashMap<>();
             if (composition != null) {
-                Map<String, TrainComposition.Composition.Segments.Segment.SegmentComposition> map = compositions
-                        .getValue();
-                if (map == null)
-                    map = new HashMap<>();
                 map.put(vehicleId, composition);
-                compositions.setValue(map); // Trigger observers
+            } else {
+                map.put(vehicleId, null);
             }
+            compositions.setValue(map); // Trigger observers
         });
     }
 }

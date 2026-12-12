@@ -10,5 +10,7 @@ public class Perturbations {
         public String description;
         public String link;
         public long timestamp;
+        /** iRail: "disturbance" or "planned" (works). May be null on old payloads. */
+        public String type;
     }
 }

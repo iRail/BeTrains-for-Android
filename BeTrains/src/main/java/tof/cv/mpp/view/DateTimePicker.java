@@ -46,15 +46,8 @@ public class DateTimePicker {
                 selectedDate.set(Calendar.MILLISECOND, 0);
 
                 // Apply changes to fragment
-                if (fragment.getActivity() != null &&
-                        ((AppCompatActivity) fragment.getActivity()).getSupportActionBar() != null) {
-
-                    ((AppCompatActivity) fragment.getActivity()).getSupportActionBar().setTitle(
-                            format(selectedDate, PlannerFragment.abDatePattern) + " - " +
-                                    format(selectedDate, PlannerFragment.abTimePattern));
-                }
-
                 fragment.mDate = selectedDate;
+                fragment.updateActionBar();
                 fragment.doSearch();
             });
 

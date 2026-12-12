@@ -37,6 +37,7 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.material.color.MaterialColors;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.koushikdutta.async.future.FutureCallback;
@@ -115,12 +116,19 @@ public class InfoTrainFragment extends Fragment implements OnMapReadyCallback {
                     displayInfo(id, fromTo, timestamp);
                 }
             });
-            swipeContainer.setColorSchemeResources(
-                    R.color.primarycolor);
+            swipeContainer.setColorSchemeColors(
+                    MaterialColors.getColor(swipeContainer, R.attr.colorPrimary));
+            swipeContainer.setProgressBackgroundColorSchemeColor(
+                    MaterialColors.getColor(swipeContainer, R.attr.colorSurfaceContainerHigh));
+        }
+
+        // Load train info immediately if id is already provided by setInfo()
+        // (don't wait for the map to be ready — map failures were silently blocking the list)
+        if (id != null) {
+            displayInfo(id, fromTo, timestamp);
         }
 
         // Configure the refreshing colors
-
 
     }
 
@@ -235,14 +243,23 @@ public class InfoTrainFragment extends Fragment implements OnMapReadyCallback {
                                                       }
 
 
-                                                      myMap.addPolyline(rectOptions.color(Color.rgb(0, 0, 255)));
-                                                      myMap.addPolyline(rectOptionsTranspa.color(Color.rgb(150, 150, 150)));
+                                                      // Travelled part in the primary colour, the rest in outline.
+                                                      float density = getResources().getDisplayMetrics().density;
+                                                      myMap.addPolyline(rectOptions
+                                                              .color(MaterialColors.getColor(getView(), R.attr.colorPrimary))
+                                                              .width(5 * density));
+                                                      myMap.addPolyline(rectOptionsTranspa
+                                                              .color(MaterialColors.getColor(getView(), R.attr.colorOutline))
+                                                              .width(5 * density)
+                                                              .pattern(java.util.Arrays.asList(
+                                                                      new com.google.android.gms.maps.model.Dot(),
+                                                                      new com.google.android.gms.maps.model.Gap(8 * density))));
 
                                                       LatLngBounds bounds = new LatLngBounds(
                                                               new LatLng(minLat - delta, minLon - delta), new LatLng(maxLat + delta, maxLon + delta));
 
 
-                                                      myMap.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, 0));
+                                                      myMap.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, (int) (24 * density)));
 
                                                       /*
                                                       LatLngBounds.Builder builder = new LatLngBounds.Builder();
@@ -513,8 +530,11 @@ public class InfoTrainFragment extends Fragment implements OnMapReadyCallback {
         myMap = googleMap;
         myMap.getUiSettings().setScrollGesturesEnabled(false);
 
-        if (id != null)
+        // displayInfo() is already called in onActivityCreated if id is set.
+        // Only call here as a fallback if for some reason it wasn't triggered yet.
+        if (id != null && recyclerView != null && recyclerView.getAdapter() == null) {
             displayInfo(id, fromTo, timestamp);
+        }
     }
 
 

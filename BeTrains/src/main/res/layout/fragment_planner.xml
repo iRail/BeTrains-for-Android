@@ -1,198 +1,315 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    Route planner — Material 3 Expressive.
+    Stacked "From / To" route card with a tonal swap button, Belgian-coloured
+    progress, segmented connection list, and a vibrant floating toolbar that
+    carries the search time next to the search FAB.
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/planner_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal">
+    android:background="?attr/colorSurface">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
-        android:id="@+id/planner_root"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <!-- Floating Toolbar -->
-
-
+        <!-- ===== App bar extension =====
+             Continues the activity toolbar (tinted to the same container colour
+             by PlannerFragment) so title, stations and the shared alert read
+             as one app bar with a rounded bottom edge. -->
         <LinearLayout
+            android:id="@+id/appbar_ext"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_appbar_ext"
+            android:orientation="vertical"
+            android:paddingBottom="12dp">
 
-            <!-- Top Panel -->
-            <LinearLayout
+            <!-- ===== Route card ===== -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/Ly_Pannel_Sup"
+                style="?attr/materialCardViewFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/primarycolor"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingBottom="8dp">
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="12dp"
+                app:cardBackgroundColor="@color/planner_route_card"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tv_start"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/selectorbutton"
-                    android:ellipsize="middle"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Large"
-                    android:textColor="@color/lighttextcolor2"
-                    tools:text="City START" />
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
 
-                <TextView
-                    android:id="@+id/mybuttonInvert"
-                    android:layout_width="48dp"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/selectorbutton"
-                    android:gravity="center"
-                    android:text=">&lt;"
-                    android:textColor="@color/lighttextcolor2"
-                    android:textStyle="bold" />
+                    <!-- Dotted rail linking the origin and destination icons -->
+                    <View
+                        android:layout_width="2dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="29dp"
+                        android:layout_marginTop="51dp"
+                        android:background="@drawable/bg_route_rail"
+                        android:importantForAccessibility="no" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tv_stop"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/selectorbutton"
-                    android:ellipsize="middle"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:singleLine="true"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Large"
-                    android:textColor="@color/lighttextcolor2"
-                    tools:text="City STOP" />
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
 
-            <!-- Progress Indicator -->
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/gradient"
-                android:indeterminate="true"
-                android:visibility="invisible"
-                app:indeterminateAnimationType="contiguous"
-                app:indicatorColor="@array/belgian_colors" />
+                        <LinearLayout
+                            android:id="@+id/row_start"
+                            android:layout_width="match_parent"
+                            android:layout_height="64dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginEnd="76dp"
+                            android:background="@drawable/bg_station_row"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp">
 
-            <!-- Alert Card -->
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:importantForAccessibility="no"
+                                app:srcCompat="@drawable/ic_trip_origin"
+                                app:tint="?attr/colorPrimary" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/Planner.StationLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/planner_from" />
+
+                                <TextView
+                                    android:id="@+id/tv_start"
+                                    style="@style/Planner.StationName"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    tools:text="Bruxelles-Central" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="54dp"
+                            android:layout_marginEnd="88dp"
+                            android:background="?attr/colorOutlineVariant" />
+
+                        <LinearLayout
+                            android:id="@+id/row_stop"
+                            android:layout_width="match_parent"
+                            android:layout_height="64dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginEnd="76dp"
+                            android:background="@drawable/bg_station_row"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:importantForAccessibility="no"
+                                app:srcCompat="@drawable/ic_place"
+                                app:tint="?attr/colorPrimary" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/Planner.StationLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/planner_to" />
+
+                                <TextView
+                                    android:id="@+id/tv_stop"
+                                    style="@style/Planner.StationName"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    tools:text="Liège-Guillemins" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Swap: expressive tonal icon button (shape morphs on press) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/mybuttonInvert"
+                        style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="12dp"
+                        android:contentDescription="@string/planner_swap"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_swap_vert"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="24dp" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ===== Alert shared by every connection ===== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/singlealertcard"
+                style="?attr/materialCardViewFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                android:backgroundTint="@color/fab"
-                android:checkable="true"
-                android:elevation="12dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:transitionName="bg"
                 android:visibility="gone"
-                app:checkedIcon="@drawable/ic_alert"
-                app:checkedIconTint="@color/darktextcolor">
+                app:cardBackgroundColor="?attr/colorErrorContainer"
+                app:cardCornerRadius="16dp"
+                app:strokeWidth="0dp"
+                tools:visibility="visible">
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/singlealert"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="16dp"
-                    android:ellipsize="middle"
-                    android:padding="12dp"
-                    android:singleLine="true"
-                    android:textColor="@color/darktextcolor"
-                    android:textStyle="bold"
-                    tools:text="*** ALERT ****" />
+                    android:drawablePadding="12dp"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="2"
+                    app:drawableEndCompat="@drawable/ic_chevron_right"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="10dp"
+                    android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
+                    android:textColor="?attr/colorOnErrorContainer"
+                    app:drawableStartCompat="@drawable/ic_warning"
+                    app:drawableTint="?attr/colorOnErrorContainer"
+                    tools:text="Works between Leuven and Tienen" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Recycler View -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingBottom="80dp"
-                android:clipToPadding="false"
-                app:layout_behavior="@string/appbar_scrolling_view_behavior" />
         </LinearLayout>
 
-        <RelativeLayout
-            android:id="@+id/floating_bar_container"
-            android:layout_width="wrap_content"
+        <!-- ===== Loading (Belgian colours) ===== -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|center_horizontal">
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="24dp"
+            android:indeterminate="true"
+            android:visibility="invisible"
+            app:indeterminateAnimationType="contiguous"
+            app:indicatorColor="@array/belgian_colors"
+            app:trackColor="@android:color/transparent"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="4dp" />
 
-            <LinearLayout
-                android:id="@+id/toolbar_buttons"
+        <!-- ===== Connections ===== -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerview"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingTop="4dp"
+            android:paddingBottom="112dp"
+            tools:listitem="@layout/row_planner" />
+    </LinearLayout>
+
+    <!-- ===== Floating toolbar (time) + search FAB ===== -->
+    <LinearLayout
+        android:id="@+id/floating_bar_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
+            android:id="@+id/bar"
+            style="@style/Widget.Material3.FloatingToolbar.Vibrant"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.overflow.OverflowLinearLayout
+                android:id="@+id/floating_toolbar_child"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:gravity="center"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
-                    android:id="@+id/bar"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/appbar_prev"
+                    style="@style/Widget.Material3.FloatingToolbar.IconButton.Vibrant"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_margin="16dp"
-                    android:backgroundTint="@color/primarycolor"
-                    android:elevation="4dp"
-                    android:orientation="horizontal">  <!-- Assuming FloatingToolbarLayout can take orientation -->
+                    android:contentDescription="@string/planner_earlier"
+                    app:icon="@drawable/ic_chevron_left" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/appbar_time"
+                    style="@style/Widget.Material3.FloatingToolbar.Button.Vibrant"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/action_change_datetime"
+                    android:fontFeatureSettings="tnum"
+                    android:singleLine="true"
+                    app:icon="@drawable/ic_schedule"
+                    app:iconSize="18dp"
+                    tools:text="Sun 25 · 14:30" />
 
-                    <com.google.android.material.overflow.OverflowLinearLayout
-                        android:id="@+id/floating_toolbar_child"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/appbar_next"
+                    style="@style/Widget.Material3.FloatingToolbar.IconButton.Vibrant"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/planner_later"
+                    app:icon="@drawable/ic_chevron_right" />
+            </com.google.android.material.overflow.OverflowLinearLayout>
+        </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
 
-                        <Button
-                            android:id="@+id/appbar_prev"
-                            style="?attr/materialIconButtonStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:backgroundTint="@color/primarycolor"
-                            app:icon="@drawable/ic_prev"
-                            app:iconTint="@color/toolbariconcolor" />
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab"
+            style="@style/Widget.Material3Expressive.FloatingActionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/search"
+            app:backgroundTint="?attr/colorPrimary"
+            app:srcCompat="@drawable/ic_search"
+            app:tint="?attr/colorOnPrimary" />
+    </LinearLayout>
 
-                        <Button
-                            android:id="@+id/appbar_time"
-                            style="?attr/materialIconButtonStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:backgroundTint="@color/primarycolor"
-                            app:icon="@drawable/ic_menu_time"
-                            app:iconTint="@color/toolbariconcolor" />
-
-                        <Button
-                            android:id="@+id/appbar_next"
-                            style="?attr/materialIconButtonStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:backgroundTint="@color/primarycolor"
-                            app:icon="@drawable/ic_next"
-                            app:iconTint="@color/toolbariconcolor" />
-
-                    </com.google.android.material.overflow.OverflowLinearLayout>
-
-                </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
-            </LinearLayout>
-
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/fab"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="8dp"
-                android:layout_toEndOf="@id/toolbar_buttons"
-                android:backgroundTint="@color/fab"
-                android:elevation="4dp"
-                android:src="@drawable/ic_fab_search"
-                app:rippleColor="#FFFF8888"
-                app:tint="@color/darktextcolor" />
-        </RelativeLayout>
-
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

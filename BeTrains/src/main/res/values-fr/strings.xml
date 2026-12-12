@@ -180,4 +180,45 @@
     <string name="gotosettings" >Ouvrir les paramètres</string>
     <string name="deleteaccount">EFFACER MES DONNEES</string>
     <string name="deleteaccountsum">Retire le compte Google de l\'application</string>
+
+    <string name="traffic_official_title">Infos Trafic Officielles</string>
+    <string name="traffic_official_message">Veuillez consulter le site officiel SNCB/NMBS pour toutes les infos trafic.</string>
+    <string name="traffic_official_button">Visiter le site</string>
+
+    <!-- Planner (M3 Expressive redesign) -->
+    <string name="planner_from">De</string>
+    <string name="planner_to">Vers</string>
+    <string name="planner_swap">Inverser les gares</string>
+    <string name="planner_earlier">Une heure plus tôt</string>
+    <string name="planner_later">Une heure plus tard</string>
+    <string name="planner_direct">Direct</string>
+    <string name="planner_platform">Voie %s</string>
+    <string name="planner_transfer_time">Correspondance · %s</string>
+    <plurals name="planner_changes">
+        <item quantity="one">%d correspondance</item>
+        <item quantity="other">%d correspondances</item>
+    </plurals>
+    <!-- Station / train info (M3 Expressive redesign) -->
+    <string name="info_station_departures">Départs</string>
+    <string name="info_platform_label">Voie</string>
+    <string name="info_train_delay">%d′ de retard</string>
+    <string name="info_train_on_time">À l\'heure</string>
+    <!-- Chat (M3 Expressive redesign) -->
+    <string name="chat_posting_as">Vous écrivez en tant que %s</string>
+    <string name="send">Envoyer</string>
+    <string name="chat_empty_room">Aucun message pour l\'instant — lancez la conversation !</string>
+    <string name="station_picker_search">Rechercher une gare</string>
+    <string name="traffic_type_works">Travaux</string>
+    <string name="traffic_type_disruption">Perturbation</string>
+    <string name="traffic_open_link">Ouvrir</string>
+    <string name="closest_accuracy">Précision ±%s m</string>
+    <string name="closest_walk">≈ %d min à pied</string>
+    <string name="notif_title">Suivre ce train</string>
+    <string name="notif_start">Suivre ce train</string>
+    <string name="notif_stop">Arrêter le suivi</string>
+    <string name="closest_departures">Prochains départs</string>
+    <string name="closest_walk_there">Y aller à pied</string>
+    <string name="closest_map_short">Carte</string>
+    <string name="closest_favourite">Favori</string>
+    <string name="closest_fav_added">Ajoutée aux favoris</string>
 </resources>

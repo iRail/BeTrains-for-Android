@@ -1,117 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Transfer row (planner itinerary, connection detail): arr./dep. times · dot · station + wait · platforms -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:clickable="true"
-    android:orientation="vertical"
-    android:paddingTop="12dp">
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="6dp">
 
     <LinearLayout
-        android:layout_width="fill_parent"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
+        android:layout_width="48dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tv_station"
-            android:layout_width="0dip"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="marquee"
-            android:gravity="left"
-            android:paddingLeft="4dip"
-            android:singleLine="true"
-            android:text="Station"
-            android:textColor="@color/darkblue"
-            android:textSize="16dip"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tv_duration"
-            android:layout_width="0dip"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="right"
-            android:text="00:00"
-            android:textSize="16dip" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tv_arrival_platform"
-            android:layout_width="33dip"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="X"
-            android:textSize="16dip"
-            android:textStyle="bold" />
+        android:gravity="end"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/tv_arrival_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="right"
-            android:text="XX:XX"
-            android:textSize="16dip" />
-
-        <!-- TextView
-            android:id="@+id/tv_delay_arrival"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="right"
-            android:text="+X&apos;"
-            android:textColor="#FFFF0000"
-            android:textSize="16dip"
-            android:textStyle="bold" /> -->
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tv_departure_platform"
-            android:layout_width="33dip"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="X"
-            android:textSize="16dip"
-            android:textStyle="bold" />
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="?attr/textAppearanceTitleSmallEmphasized"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="15:17" />
 
         <TextView
             android:id="@+id/tv_departure_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="XX:XX"
-            android:textSize="16dip" />
-
-        <!-- TextView
-            android:id="@+id/tv_delay_departure"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="right"
-            android:text="+X&apos;"
-            android:textColor="#FFFF0000"
-            android:textSize="16dip"
-            android:textStyle="bold" /> -->
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="15:23" />
     </LinearLayout>
 
-    <View xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_width="wrap_content"
-        android:layout_height="1dp"
-        android:layout_marginTop="12dp"
-        android:background="?android:attr/listDivider" />
+    <View
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_timeline_dot" />
 
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_station"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textAppearance="?attr/textAppearanceTitleSmallEmphasized"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Leuven" />
+
+        <TextView
+            android:id="@+id/tv_duration"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_transfer_chip"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:paddingStart="6dp"
+            android:paddingEnd="8dp"
+            android:singleLine="true"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnTertiaryContainer"
+            app:drawableStartCompat="@drawable/ic_schedule_14"
+            app:drawableTint="?attr/colorOnTertiaryContainer"
+            tools:text="6 min" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="24dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_platform_chip"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/tv_arrival_platform"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceLabelMediumEmphasized"
+            android:textColor="?attr/colorOnSecondaryContainer"
+            tools:text="9" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="→"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSecondaryContainer" />
+
+        <TextView
+            android:id="@+id/tv_departure_platform"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceLabelMediumEmphasized"
+            android:textColor="?attr/colorOnSecondaryContainer"
+            tools:text="11" />
+    </LinearLayout>
 </LinearLayout>

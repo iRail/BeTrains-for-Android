@@ -152,7 +152,7 @@ public class StationPickerActivity extends AppCompatActivity {
             registerForContextMenu(getListView());
 
             ArrayAdapter<String> a = new ArrayAdapter<String>(getActivity(),
-                    android.R.layout.simple_list_item_1, list);
+                    R.layout.row_station_pick, list);
 
             this.setListAdapter(a);
         }
@@ -198,7 +198,7 @@ public class StationPickerActivity extends AppCompatActivity {
                 long delta = System.currentTimeMillis() - mPrefs.getLong("stationsDate", 0);
                 if (delta > 10 * DateUtils.DAY_IN_MILLIS || !finalLangue.contentEquals(mPrefs.getString("stationsLan", ""))) {
                     Ion.with(getActivity())
-                            .load("https://api.irail.be/stations.php?format=json&lang="+finalLangue).setTimeout(1200)
+                            .load("https://api.irail.be/v1/stations/?format=json&lang="+finalLangue).setTimeout(1200)
                             .as(new TypeToken<StationLocationApi>() {
                             })
                             .setCallback(new FutureCallback<StationLocationApi>() {
@@ -217,14 +217,15 @@ public class StationPickerActivity extends AppCompatActivity {
                 }
             } else
                 Ion.with(getActivity())
-                        .load("https://api.irail.be/stations.php?format=json&lang="+finalLangue).setTimeout(1200)
+                        .load("https://api.irail.be/v1/stations/?format=json&lang="+finalLangue).setTimeout(1200)
                                 .as(new TypeToken<StationLocationApi>() {
                                 })
                                 .setCallback(new FutureCallback<StationLocationApi>() {
                                     @Override
                                     public void onCompleted(Exception e, StationLocationApi apiList) {
                                         if (e != null && e.getMessage() != null)
-                                            Snackbar.make(getView(), e.getMessage(), Snackbar.LENGTH_LONG);
+                                            if (getView() != null)
+                                                Snackbar.make(getView(), e.getMessage(), Snackbar.LENGTH_LONG).show();
 
                                         if (apiList != null && apiList.station != null) {
                                             SharedPreferences.Editor ed = mPrefs.edit();
@@ -245,6 +246,8 @@ public class StationPickerActivity extends AppCompatActivity {
         }
 
         private void refreshList(boolean standart) {
+            if (getActivity() == null || getView() == null)
+                return;
 
             ArrayList<String> list = new ArrayList<>();
             if (stationList == null) {
@@ -263,7 +266,7 @@ public class StationPickerActivity extends AppCompatActivity {
             registerForContextMenu(getListView());
 
             IndexAdapter a = new IndexAdapter(getActivity(),
-                    android.R.layout.simple_list_item_1, list);
+                    R.layout.row_station_pick, list);
 
 
             TextInputEditText filterText = (TextInputEditText) getActivity().findViewById(
@@ -366,8 +369,8 @@ public class StationPickerActivity extends AppCompatActivity {
                 int[] to = {android.R.id.text1};
 
                 SimpleCursorAdapter adapter = new SimpleCursorAdapter(
-                        getActivity(), android.R.layout.simple_list_item_1,
-                        mCursor, from, to);
+                        getActivity(), R.layout.row_station_pick_fav,
+                        mCursor, from, to, 0);
                 setListAdapter(adapter);
             } catch (Exception e) {
                 e.printStackTrace();
