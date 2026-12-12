@@ -7,9 +7,11 @@ Designed as a lightweight, fast, and user-friendly alternative to the official r
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/screen_planner.png" width="260" alt="Route Planner" />
-  <img src="screenshots/screen_route_detail.png" width="260" alt="Route Details & Train Composition" />
-  <img src="screenshots/screen_traffic.png" width="260" alt="Traffic Issues" />
+  <img src="screenshots/screen_planner.png" width="220" alt="Route Planner" />
+  <img src="screenshots/screen_route_detail.png" width="220" alt="Route Details & Train Composition" />
+  <img src="screenshots/screen_train_detail.png" width="220" alt="Train Detail & Live Map" />
+  <img src="screenshots/screen_station_detail.png" width="220" alt="Station Liveboard" />
+  <img src="screenshots/screen_traffic.png" width="220" alt="Traffic Issues" />
 </p>
 
 ## Features
