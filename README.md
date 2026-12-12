@@ -1,7 +1,7 @@
 # BeTrains for Android
 
 > [!IMPORTANT]
-> **This repository is archived.** Active development has moved to the new **Flutter** version of BeTrains. This repository remains available for reference as the final native Android (Java) release (`v5.0.01`).
+> **This repository is archived.** Active development has moved to the new **Flutter** version of BeTrains: **[ChristopheVersieux/betrains-flutter](https://github.com/ChristopheVersieux/betrains-flutter)**. This repository remains available for reference as the final native Android (Java) release (`v5.0.01`).
 
 BeTrains is an open-source Android application for Belgian rail travellers (SNCB / NMBS), powered by the [iRail API](https://api.irail.be).
 
